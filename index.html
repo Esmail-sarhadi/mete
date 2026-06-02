@@ -155,8 +155,8 @@ ARTWORKS.forEach((art,i) => {
   x.fillStyle='#1a1a22'; x.fillRect(0,0,512,512);
   x.strokeStyle='#2a2a35'; x.lineWidth=1;
   for(let i=0;i<=16;i++){x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32,512);x.stroke();x.beginPath();x.moveTo(0,i*32);x.lineTo(512,i*32);x.stroke();}
-  const t=new THREE.CanvasTexture(cv); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(3,3);
-  const f=new THREE.Mesh(new THREE.PlaneGeometry(22,22),new THREE.MeshStandardMaterial({map:t,roughness:0.8,metalness:0.1}));
+  const floorTex=new THREE.CanvasTexture(cv); floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping; floorTex.repeat.set(3,3);
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(22,22),new THREE.MeshStandardMaterial({map:floorTex,roughness:0.8,metalness:0.1}));
   f.rotation.x=-Math.PI/2; f.receiveShadow=true; scene.add(f);
 })();
 
@@ -348,12 +348,12 @@ document.getElementById('vol').addEventListener('input', e=>{
 });
 
 // ─── حلقه انیمیشن ────────────────────────────────────────────────────────────
-let t=0;
+let animTime = 0;
 function animate(){
   requestAnimationFrame(animate);
-  t += 0.01;
-  scGroup.rotation.y = t * 0.5;
-  ptL.intensity = 2.5 + Math.sin(t*2)*0.5;
+  animTime += 0.01;
+  scGroup.rotation.y = animTime * 0.5;
+  ptL.intensity = 2.5 + Math.sin(animTime*2)*0.5;
   if(keys['ArrowLeft'])  theta += 0.02;
   if(keys['ArrowRight']) theta -= 0.02;
   if(keys['ArrowUp'])    radius = Math.max(2,  radius-0.1);
