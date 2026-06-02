@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>گالری هنری متاورس</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0f;overflow:hidden;font-family:Tahoma,sans-serif}
+canvas{display:block}
+#hud{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:10}
+#hud button{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.85);padding:8px 16px;border-radius:20px;font-size:13px;cursor:pointer;font-family:Tahoma,sans-serif}
+#hud button:hover{background:rgba(255,255,255,0.18)}
+#upload-btn{background:rgba(180,120,255,0.15);border-color:rgba(180,120,255,0.5)}
+#info{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:rgba(10,10,20,0.88);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.9);padding:10px 22px;border-radius:10px;font-size:14px;pointer-events:none;transition:opacity 0.4s;z-index:20;text-align:center;white-space:nowrap;font-family:Tahoma,sans-serif}
+#ctrl{position:fixed;top:16px;right:16px;background:rgba(10,10,20,0.7);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.5);padding:10px 14px;border-radius:10px;font-size:12px;line-height:2;z-index:20;font-family:Tahoma,sans-serif;direction:rtl}
+#upload-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#12121e;border:1px solid rgba(180,120,255,0.4);border-radius:16px;padding:28px;z-index:50;display:none;min-width:320px;text-align:center;color:rgba(255,255,255,0.88);font-family:Tahoma,sans-serif}
+#upload-panel h3{font-size:16px;margin-bottom:6px}
+#upload-panel p{font-size:13px;color:rgba(255,255,255,0.45);margin-bottom:18px}
+#upload-panel select{width:100%;background:#1e1e2e;border:1px solid rgba(255,255,255,0.15);color:#fff;padding:8px 12px;border-radius:8px;font-size:13px;margin-bottom:14px;cursor:pointer;font-family:Tahoma,sans-serif;direction:rtl}
+#drop-zone{border:1.5px dashed rgba(180,120,255,0.4);border-radius:10px;padding:24px 20px;cursor:pointer;transition:all 0.2s;margin-bottom:14px;color:rgba(255,255,255,0.5);font-size:14px}
+#drop-zone:hover{background:rgba(180,120,255,0.08);border-color:rgba(180,120,255,0.7)}
+#file-input{display:none}
+#audio-bar{position:fixed;bottom:68px;left:50%;transform:translateX(-50%);background:rgba(10,10,20,0.85);border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:8px 18px;display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,0.7);z-index:10;font-family:Tahoma,sans-serif}
+#audio-bar input{width:90px;cursor:pointer}
+#aud-btn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:4px 12px;border-radius:12px;font-size:12px;cursor:pointer;font-family:Tahoma,sans-serif}
+.xbtn{position:absolute;top:10px;right:14px;background:none;border:none;color:rgba(255,255,255,0.4);font-size:20px;cursor:pointer;line-height:1}
+</style>
+</head>
+<body>
+<div id="ctrl">🖱 درگ: چرخش<br>⚲ اسکرول: زوم<br>← →: چرخش<br>↑ ↓: زوم<br>کلیک تابلو: انتخاب</div>
+<div id="info">🎨 گالری هنری متاورس — روی تابلو کلیک کن</div>
+<div id="audio-bar">
+  <span>🔊 صدای محیط</span>
+  <input type="range" id="vol" min="0" max="1" step="0.01" value="0.3">
+  <button id="aud-btn">پخش</button>
+</div>
+<div id="hud">
+  <button onclick="goHome()">⬤ ورودی</button>
+  <button id="upload-btn" onclick="openUpload()">⬆ آپلود تصویر</button>
+  <button onclick="doTour()">▶ تور</button>
+  <button onclick="toggleLight()">☀ نور</button>
+</div>
+<div id="upload-panel">
+  <button class="xbtn" onclick="closeUpload()">✕</button>
+  <h3>آپلود تصویر روی تابلو</h3>
+  <p>تابلو رو انتخاب کن، بعد تصویرت رو آپلود کن</p>
+  <select id="frame-select"></select>
+  <div id="drop-zone" onclick="document.getElementById('file-input').click()">
+    📁 کلیک کن یا تصویر رو اینجا رها کن<br>
+    <span style="font-size:11px;opacity:0.5">PNG · JPG · WEBP</span>
+  </div>
+  <input type="file" id="file-input" accept="image/*">
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ─── صحنه ───────────────────────────────────────────────────────────────────
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0a12);
+scene.fog = new THREE.Fog(0x0a0a12, 18, 36);
+
+const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 100);
+camera.position.set(0, 1.7, 8);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.9;
+document.body.appendChild(renderer.domElement);
+
+// ─── داده‌ی تابلوها ──────────────────────────────────────────────────────────
+const ARTWORKS = [
+  {title:"سکوت آبی",    artist:"آرمان حسینی",  c1:"#1a3a6b",c2:"#4a90d9",ac:"#e8f4ff", pos:[-6,2,-9.8], ry:0},
+  {title:"آتش درون",    artist:"نیلوفر رضایی", c1:"#6b1a1a",c2:"#d94a1a",ac:"#ffd700", pos:[0,2,-9.8],  ry:0},
+  {title:"جنگل ذهن",   artist:"کاوه مرادی",   c1:"#1a4a1a",c2:"#2d8c2d",ac:"#c8ff9e", pos:[6,2,-9.8],  ry:0},
+  {title:"رویای طلایی",artist:"شیرین احمدی",  c1:"#3a2a00",c2:"#b8860b",ac:"#fff8dc", pos:[-9.8,2,-4], ry:Math.PI/2},
+  {title:"خلاء بنفش",  artist:"داریوش نجفی",  c1:"#2a0a3a",c2:"#8b2fc9",ac:"#e0b0ff", pos:[-9.8,2,2],  ry:Math.PI/2},
+  {title:"امواج صورتی",artist:"مریم قاسمی",   c1:"#3a0a25",c2:"#c94a80",ac:"#ffe0f0", pos:[9.8,2,-4],  ry:-Math.PI/2},
+  {title:"زمستان سفید",artist:"علی صادقی",    c1:"#1a2a3a",c2:"#5a8ab0",ac:"#ffffff", pos:[9.8,2,2],   ry:-Math.PI/2},
+];
+
+// ─── ساخت تکسچر procedural برای هر تابلو ───────────────────────────────────
+function makeArtTex(a) {
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 384;
+  const x = cv.getContext('2d');
+  const g = x.createLinearGradient(0,0,512,384);
+  g.addColorStop(0, a.c1); g.addColorStop(1, a.c2);
+  x.fillStyle = g; x.fillRect(0,0,512,384);
+  x.globalAlpha = 0.35;
+  for(let i=0;i<10;i++){
+    const r=x.createRadialGradient(Math.random()*512,Math.random()*384,0,Math.random()*512,Math.random()*384,100+Math.random()*120);
+    r.addColorStop(0,a.ac+'88'); r.addColorStop(1,'transparent');
+    x.fillStyle=r; x.fillRect(0,0,512,384);
+  }
+  x.globalAlpha=0.2;
+  for(let i=0;i<25;i++){
+    x.beginPath(); x.moveTo(Math.random()*512,Math.random()*384);
+    for(let j=0;j<4;j++) x.lineTo(Math.random()*512,Math.random()*384);
+    x.strokeStyle=a.ac; x.lineWidth=Math.random()*2.5; x.stroke();
+  }
+  x.globalAlpha=1;
+  x.fillStyle='rgba(0,0,0,0.52)'; x.fillRect(0,316,512,68);
+  x.fillStyle=a.ac; x.font='bold 22px serif'; x.textAlign='center';
+  x.fillText(a.title,256,346);
+  x.fillStyle='rgba(255,255,255,0.55)'; x.font='15px sans-serif';
+  x.fillText(a.artist,256,370);
+  return new THREE.CanvasTexture(cv);
+}
+
+// ─── ساخت تابلوها ────────────────────────────────────────────────────────────
+const paintingMeshes = [];
+ARTWORKS.forEach((art,i) => {
+  // قاب طلایی
+  const frame = new THREE.Mesh(
+    new THREE.BoxGeometry(3.4,2.8,0.08),
+    new THREE.MeshStandardMaterial({color:0x8B6914,metalness:0.7,roughness:0.3})
+  );
+  frame.position.set(art.pos[0], art.pos[1], art.pos[2]);
+  frame.rotation.y = art.ry;
+  frame.castShadow = true;
+  scene.add(frame);
+
+  // بوم نقاشی
+  const painting = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.0, 2.4),
+    new THREE.MeshStandardMaterial({map: makeArtTex(art), roughness:0.8})
+  );
+  // آفست کوچک از دیوار بر اساس جهت قاب
+  const ox = art.ry > 0 ? 0.05 : art.ry < 0 ? -0.05 : 0;
+  const oz = art.ry === 0 ? 0.05 : 0;
+  painting.position.set(art.pos[0]+ox, art.pos[1], art.pos[2]+oz);
+  painting.rotation.y = art.ry;
+  painting.userData = {title:art.title, artist:art.artist, idx:i};
+  scene.add(painting);
+  paintingMeshes.push(painting);
+
+  // نور اسپات روی هر تابلو
+  const sl = new THREE.SpotLight(0xfff0d0, 2.5, 8, 0.4, 0.5);
+  sl.position.set(
+    art.pos[0] + (art.ry > 0 ? 2 : art.ry < 0 ? -2 : 0),
+    art.pos[1] + 3,
+    art.pos[2] + (art.ry === 0 ? 2 : 0)
+  );
+  sl.target.position.set(art.pos[0], art.pos[1], art.pos[2]);
+  scene.add(sl); scene.add(sl.target);
+});
+
+// ─── کف ─────────────────────────────────────────────────────────────────────
+(function(){
+  const cv=document.createElement('canvas'); cv.width=512; cv.height=512;
+  const x=cv.getContext('2d');
+  x.fillStyle='#1a1a22'; x.fillRect(0,0,512,512);
+  x.strokeStyle='#2a2a35'; x.lineWidth=1;
+  for(let i=0;i<=16;i++){x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32,512);x.stroke();x.beginPath();x.moveTo(0,i*32);x.lineTo(512,i*32);x.stroke();}
+  const t=new THREE.CanvasTexture(cv); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(3,3);
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(22,22),new THREE.MeshStandardMaterial({map:t,roughness:0.8,metalness:0.1}));
+  f.rotation.x=-Math.PI/2; f.receiveShadow=true; scene.add(f);
+})();
+
+// ─── دیوارها ─────────────────────────────────────────────────────────────────
+[[0,2.5,-10,0],[0,2.5,10,Math.PI],[-10,2.5,0,Math.PI/2],[10,2.5,0,-Math.PI/2]].forEach(([px,py,pz,ry])=>{
+  const w=new THREE.Mesh(new THREE.PlaneGeometry(22,5),new THREE.MeshStandardMaterial({color:0x16161f,roughness:0.9}));
+  w.position.set(px,py,pz); w.rotation.y=ry; w.receiveShadow=true; scene.add(w);
+});
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(22,22),new THREE.MeshStandardMaterial({color:0x111118}));
+ceil.rotation.x=Math.PI/2; ceil.position.y=5; scene.add(ceil);
+
+// ─── نورها ───────────────────────────────────────────────────────────────────
+const ambLight = new THREE.AmbientLight(0x111133, 0.8); scene.add(ambLight);
+const mainLight = new THREE.PointLight(0x8888cc, 1.5, 20); mainLight.position.set(0,4.5,0); scene.add(mainLight);
+[[-8,-8],[8,-8],[-8,8],[8,8]].forEach(([x,z])=>{
+  const l=new THREE.PointLight(0x334466,0.7,12); l.position.set(x,4,z); scene.add(l);
+});
+
+// ─── مجسمه مرکزی ─────────────────────────────────────────────────────────────
+const scGroup = new THREE.Group();
+const ped = new THREE.Mesh(new THREE.BoxGeometry(0.8,1,0.8),new THREE.MeshStandardMaterial({color:0x333340,roughness:0.5}));
+ped.position.y = 0.5; scGroup.add(ped);
+const sph = new THREE.Mesh(new THREE.SphereGeometry(0.35,32,32),new THREE.MeshStandardMaterial({color:0xd4af37,metalness:0.9,roughness:0.1}));
+sph.position.y = 1.35; scGroup.add(sph);
+const tor = new THREE.Mesh(new THREE.TorusGeometry(0.45,0.08,16,60),new THREE.MeshStandardMaterial({color:0x8b2fc9,metalness:0.7,roughness:0.2}));
+tor.position.y = 1.35; tor.rotation.x = Math.PI/2; scGroup.add(tor);
+scene.add(scGroup);
+const ptL = new THREE.PointLight(0xd4af37, 3, 4); ptL.position.set(0,3,0); scene.add(ptL);
+
+// نور glow هنگام انتخاب تابلو
+const selGlow = new THREE.PointLight(0xffffff, 0, 3); scene.add(selGlow);
+
+// ─── پر کردن select تابلوها ──────────────────────────────────────────────────
+const frameSelect = document.getElementById('frame-select');
+ARTWORKS.forEach((a,i)=>{
+  const o=document.createElement('option'); o.value=i;
+  o.textContent=`${i+1}. ${a.title} — ${a.artist}`; frameSelect.appendChild(o);
+});
+
+// ─── کنترل دوربین ────────────────────────────────────────────────────────────
+let theta=0, phi=0.05, radius=8;
+const camTarget = new THREE.Vector3(0, 1.7, 0);
+let isDragging=false, prevX=0, prevY=0;
+let lightOn=true, tourActive=false, tourTimer, tourIdx=0;
+
+const TOUR_STOPS = [
+  {t:[0,1.7,-6],  th:0,        ph:0.08, r:4},
+  {t:[-6,1.7,-6], th:0.5,      ph:0.08, r:3},
+  {t:[6,1.7,-6],  th:-0.5,     ph:0.08, r:3},
+  {t:[-7,1.7,0],  th:Math.PI/2,ph:0.08, r:3},
+  {t:[7,1.7,0],   th:-Math.PI/2,ph:0.08,r:3},
+  {t:[0,1.7,0],   th:0,        ph:0.2,  r:8},
+];
+
+renderer.domElement.addEventListener('mousedown', e=>{isDragging=true; prevX=e.clientX; prevY=e.clientY;});
+renderer.domElement.addEventListener('mouseup',   e=>{
+  if(Math.abs(e.clientX-prevX)<4 && Math.abs(e.clientY-prevY)<4) handleClick(e);
+  isDragging=false;
+});
+renderer.domElement.addEventListener('mousemove', e=>{
+  if(!isDragging) return;
+  theta -= (e.clientX-prevX)*0.005;
+  phi = Math.max(0.02, Math.min(0.65, phi-(e.clientY-prevY)*0.003));
+  prevX=e.clientX; prevY=e.clientY;
+});
+renderer.domElement.addEventListener('wheel', e=>{
+  radius = Math.max(2, Math.min(16, radius+e.deltaY*0.01));
+});
+
+const keys={};
+document.addEventListener('keydown', e=>keys[e.key]=true);
+document.addEventListener('keyup',   e=>keys[e.key]=false);
+
+// ─── کلیک روی تابلو ──────────────────────────────────────────────────────────
+const raycaster = new THREE.Raycaster();
+const mouseVec = new THREE.Vector2();
+function handleClick(e){
+  mouseVec.x=(e.clientX/innerWidth)*2-1;
+  mouseVec.y=-(e.clientY/innerHeight)*2+1;
+  raycaster.setFromCamera(mouseVec, camera);
+  const hits = raycaster.intersectObjects(paintingMeshes);
+  if(hits.length > 0){
+    const d = hits[0].object.userData;
+    frameSelect.value = d.idx;
+    selGlow.position.copy(hits[0].object.position);
+    selGlow.intensity = 2;
+    setTimeout(()=>selGlow.intensity=0, 1500);
+    showInfo(`🖼 ${d.title} — ${d.artist}  |  برای آپلود روی دکمه بنفش کلیک کن`);
+  }
+}
+
+// ─── نمایش پیام اطلاعات ──────────────────────────────────────────────────────
+const infoEl = document.getElementById('info');
+let infoTimer;
+function showInfo(msg){
+  infoEl.style.opacity='1'; infoEl.textContent=msg;
+  clearTimeout(infoTimer);
+  infoTimer=setTimeout(()=>infoEl.style.opacity='0.3', 4000);
+}
+
+// ─── توابع دکمه‌ها (global) ───────────────────────────────────────────────────
+function goHome(){ camTarget.set(0,1.7,0); theta=0; phi=0.05; radius=8; }
+function toggleLight(){ lightOn=!lightOn; ambLight.intensity=lightOn?0.8:0.15; mainLight.intensity=lightOn?1.5:0; }
+function doTour(){
+  tourActive=!tourActive;
+  document.querySelector('#hud button:nth-child(3)').textContent = tourActive ? '⏹ توقف' : '▶ تور';
+  if(tourActive) nextStop(); else clearTimeout(tourTimer);
+}
+function nextStop(){
+  if(!tourActive) return;
+  const s = TOUR_STOPS[tourIdx % TOUR_STOPS.length];
+  camTarget.set(...s.t); theta=s.th; phi=s.ph; radius=s.r; tourIdx++;
+  tourTimer = setTimeout(nextStop, 3200);
+}
+function openUpload(){ document.getElementById('upload-panel').style.display='block'; }
+function closeUpload(){ document.getElementById('upload-panel').style.display='none'; }
+
+// ─── آپلود تصویر روی تابلو ───────────────────────────────────────────────────
+const dropZone = document.getElementById('drop-zone');
+dropZone.addEventListener('dragover', e=>{e.preventDefault();dropZone.style.background='rgba(180,120,255,0.12)';});
+dropZone.addEventListener('dragleave', ()=>dropZone.style.background='');
+dropZone.addEventListener('drop', e=>{e.preventDefault();dropZone.style.background='';applyImage(e.dataTransfer.files[0]);});
+document.getElementById('file-input').addEventListener('change', e=>applyImage(e.target.files[0]));
+
+function applyImage(file){
+  if(!file || !file.type.startsWith('image/')) return;
+  const idx = parseInt(frameSelect.value);
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const cv=document.createElement('canvas'); cv.width=512; cv.height=384;
+      const ctx=cv.getContext('2d');
+      const ratio=img.width/img.height;
+      let dw=512, dh=384;
+      if(ratio > 512/384){ dh=512/ratio; } else { dw=384*ratio; }
+      ctx.fillStyle='#111'; ctx.fillRect(0,0,512,384);
+      ctx.drawImage(img, (512-dw)/2, (384-dh)/2, dw, dh);
+      // نوار عنوان پایین
+      const art = ARTWORKS[idx];
+      ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.fillRect(0,316,512,68);
+      ctx.fillStyle=art.ac||'#fff'; ctx.font='bold 22px serif'; ctx.textAlign='center';
+      ctx.fillText(art.title,256,346);
+      ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.font='15px sans-serif';
+      ctx.fillText(art.artist,256,370);
+      // اعمال تکسچر جدید
+      const newTex = new THREE.CanvasTexture(cv);
+      paintingMeshes[idx].material.map = newTex;
+      paintingMeshes[idx].material.needsUpdate = true;
+      closeUpload();
+      showInfo(`✅ تصویر روی «${art.title}» با موفقیت آپلود شد!`);
+      selGlow.position.copy(paintingMeshes[idx].position);
+      selGlow.intensity=3; setTimeout(()=>selGlow.intensity=0, 2000);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ─── صدای محیطی (Web Audio API) ──────────────────────────────────────────────
+let audioCtx, gainNode, audioStarted=false;
+document.getElementById('aud-btn').addEventListener('click', ()=>{
+  if(audioStarted) return;
+  audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  gainNode = audioCtx.createGain();
+  gainNode.gain.value = parseFloat(document.getElementById('vol').value);
+  gainNode.connect(audioCtx.destination);
+  // لایه‌های هارمونیک ambient
+  [[55,0.12],[110,0.06,5],[165,0.04,-3],[220,0.03,8],[82.5,0.08,-2]].forEach(([f,g,d])=>{
+    const o=audioCtx.createOscillator(), gn=audioCtx.createGain();
+    o.type='sine'; o.frequency.value=f; if(d) o.detune.value=d;
+    gn.gain.value=g; o.connect(gn); gn.connect(gainNode); o.start();
+  });
+  // shimmer — نت‌های تصادفی کوتاه
+  (function shimmer(){
+    const o=audioCtx.createOscillator(), gn=audioCtx.createGain();
+    o.type='sine'; o.frequency.value=440+Math.random()*880;
+    gn.gain.setValueAtTime(0, audioCtx.currentTime);
+    gn.gain.linearRampToValueAtTime(0.012, audioCtx.currentTime+0.4);
+    gn.gain.linearRampToValueAtTime(0, audioCtx.currentTime+2+Math.random()*3);
+    o.connect(gn); gn.connect(gainNode); o.start(); o.stop(audioCtx.currentTime+6);
+    setTimeout(shimmer, 1500+Math.random()*3500);
+  })();
+  audioStarted=true;
+  document.getElementById('aud-btn').textContent='در حال پخش ♪';
+});
+document.getElementById('vol').addEventListener('input', e=>{
+  if(gainNode) gainNode.gain.value=parseFloat(e.target.value);
+});
+
+// ─── حلقه انیمیشن ────────────────────────────────────────────────────────────
+let t=0;
+function animate(){
+  requestAnimationFrame(animate);
+  t += 0.01;
+  scGroup.rotation.y = t * 0.5;
+  ptL.intensity = 2.5 + Math.sin(t*2)*0.5;
+  if(keys['ArrowLeft'])  theta += 0.02;
+  if(keys['ArrowRight']) theta -= 0.02;
+  if(keys['ArrowUp'])    radius = Math.max(2,  radius-0.1);
+  if(keys['ArrowDown'])  radius = Math.min(16, radius+0.1);
+  const cx = camTarget.x + radius*Math.sin(theta)*Math.cos(phi);
+  const cy = camTarget.y + radius*Math.sin(phi);
+  const cz = camTarget.z + radius*Math.cos(theta)*Math.cos(phi);
+  camera.position.set(cx, cy, cz);
+  camera.lookAt(camTarget);
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', ()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+setTimeout(()=>infoEl.style.opacity='0.3', 4000);
+</script>
+</body>
+</html>
