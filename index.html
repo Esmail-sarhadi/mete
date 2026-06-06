@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>گالری متاورس — نسخه حرفه‌ای</title>
+<title>گالری متاورس — اول شخص</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -16,434 +16,203 @@
   --ui-muted: rgba(200,185,160,0.45);
   --accent: #8b5cf6;
   --accent2: #a78bfa;
-  --danger: #ef4444;
-  --success: #10b981;
   font-family: 'Vazirmatn', Tahoma, sans-serif;
 }
-
 *{margin:0;padding:0;box-sizing:border-box}
+body{background:#050508;overflow:hidden;font-family:'Vazirmatn',Tahoma,sans-serif;color:var(--ui-text)}
+canvas{display:block}
 
-body {
-  background:#050508;
-  overflow:hidden;
-  font-family:'Vazirmatn',Tahoma,sans-serif;
-  color:var(--ui-text);
-}
-
-canvas{display:block;cursor:grab}
-canvas:active{cursor:grabbing}
-
-/* ─── WELCOME SCREEN ──────────────────────────────────────────── */
-#welcome {
-  position:fixed;inset:0;
-  background:#050508;
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  z-index:200;
-  transition:opacity 0.8s ease, visibility 0.8s;
-}
+/* WELCOME */
+#welcome{position:fixed;inset:0;background:#050508;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;transition:opacity 0.8s ease,visibility 0.8s}
 #welcome.hidden{opacity:0;visibility:hidden;pointer-events:none}
-.welcome-logo {
-  font-size:64px;margin-bottom:24px;
-  animation:pulse 2s ease-in-out infinite;
-  filter:drop-shadow(0 0 20px rgba(200,169,110,0.4));
-}
+.welcome-logo{font-size:64px;margin-bottom:24px;animation:pulse 2s ease-in-out infinite;filter:drop-shadow(0 0 20px rgba(200,169,110,0.4))}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-.welcome-title{
-  font-size:38px;font-weight:700;
-  background:linear-gradient(135deg,var(--gold),var(--gold2),#fff,var(--gold));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  background-clip:text;
-  margin-bottom:8px;letter-spacing:2px;
-}
-.welcome-sub{
-  font-size:15px;color:var(--ui-muted);margin-bottom:48px;
-  letter-spacing:4px;font-weight:300;
-}
-.welcome-btn{
-  background:linear-gradient(135deg,var(--gold),var(--gold2));
-  border:none;color:#1a1000;
-  padding:16px 56px;border-radius:40px;
-  font-size:17px;font-weight:700;
-  cursor:pointer;font-family:'Vazirmatn',Tahoma,sans-serif;
-  letter-spacing:1px;
-  box-shadow:0 0 40px rgba(200,169,110,0.35);
-  transition:all 0.2s;
-}
+.welcome-title{font-size:38px;font-weight:700;background:linear-gradient(135deg,var(--gold),var(--gold2),#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;letter-spacing:2px}
+.welcome-sub{font-size:15px;color:var(--ui-muted);margin-bottom:16px;letter-spacing:4px;font-weight:300}
+.welcome-hint{font-size:13px;color:var(--ui-muted);margin-bottom:40px;opacity:0.7;line-height:1.8;text-align:center}
+.welcome-hint span{color:var(--gold);font-weight:500}
+.welcome-btn{background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;color:#1a1000;padding:16px 56px;border-radius:40px;font-size:17px;font-weight:700;cursor:pointer;font-family:'Vazirmatn',Tahoma,sans-serif;letter-spacing:1px;box-shadow:0 0 40px rgba(200,169,110,0.35);transition:all 0.2s}
 .welcome-btn:hover{transform:scale(1.04);box-shadow:0 0 60px rgba(200,169,110,0.55)}
-.welcome-stats{
-  display:flex;gap:40px;margin-top:40px;
-}
-.ws-item{text-align:center}
-.ws-num{font-size:28px;font-weight:700;color:var(--gold)}
-.ws-label{font-size:12px;color:var(--ui-muted);letter-spacing:2px;margin-top:2px}
+.welcome-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.particle{position:absolute;width:2px;height:2px;background:var(--gold);border-radius:50%;animation:float-up linear infinite;opacity:0}
+@keyframes float-up{0%{transform:translateY(0) scale(0);opacity:0}10%{opacity:0.6}90%{opacity:0.2}100%{transform:translateY(-100vh) scale(0.5);opacity:0}}
 
-.welcome-particles {
-  position:absolute;inset:0;pointer-events:none;overflow:hidden;
-}
-.particle {
-  position:absolute;width:2px;height:2px;
-  background:var(--gold);border-radius:50%;
-  animation:float-up linear infinite;
-  opacity:0;
-}
-@keyframes float-up {
-  0%{transform:translateY(0) scale(0);opacity:0}
-  10%{opacity:0.6}
-  90%{opacity:0.2}
-  100%{transform:translateY(-100vh) scale(0.5);opacity:0}
-}
+/* CROSSHAIR */
+#crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:50;opacity:0.6;transition:opacity 0.3s}
+#crosshair.near{opacity:1}
+#crosshair svg{filter:drop-shadow(0 0 4px rgba(200,169,110,0.8))}
 
-/* ─── MAIN HUD ─────────────────────────────────────────────────── */
-#hud-top {
-  position:fixed;top:0;left:0;right:0;
-  height:56px;
-  background:linear-gradient(to bottom,rgba(5,5,8,0.95),transparent);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 20px;
-  z-index:50;pointer-events:none;
-}
+/* HUD */
+#hud-top{position:fixed;top:0;left:0;right:0;height:56px;background:linear-gradient(to bottom,rgba(5,5,8,0.95),transparent);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:50;pointer-events:none}
+.hud-logo{font-size:18px;font-weight:700;letter-spacing:2px;color:var(--gold);pointer-events:all;display:flex;align-items:center;gap:8px}
 
-.hud-logo {
-  font-size:18px;font-weight:700;letter-spacing:2px;
-  color:var(--gold);pointer-events:all;
-  display:flex;align-items:center;gap:8px;
-}
-.hud-logo span{font-size:22px}
-
-#artwork-info-bar {
-  position:absolute;left:50%;transform:translateX(-50%);
-  background:var(--ui-bg);border:1px solid var(--ui-border);
-  border-radius:30px;padding:6px 20px;
-  display:flex;align-items:center;gap:12px;
-  pointer-events:all;
-  transition:all 0.4s ease;
-  backdrop-filter:blur(12px);
-}
-#artwork-info-bar.hidden{opacity:0;transform:translateX(-50%) translateY(-8px);pointer-events:none}
+/* INFO BAR */
+#artwork-info-bar{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ui-bg);border:1px solid var(--ui-border);border-radius:30px;padding:8px 22px;display:flex;align-items:center;gap:12px;pointer-events:all;transition:all 0.4s ease;backdrop-filter:blur(12px);z-index:50;opacity:0;transform:translateX(-50%) translateY(-8px)}
+#artwork-info-bar.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #ai-title{font-size:15px;font-weight:500;color:var(--gold)}
 #ai-artist{font-size:12px;color:var(--ui-muted)}
 #ai-sep{color:var(--ui-border);font-size:18px}
 #ai-year{font-size:12px;color:var(--ui-muted)}
 
-/* ─── BOTTOM TOOLBAR ───────────────────────────────────────────── */
-#toolbar {
-  position:fixed;bottom:0;left:0;right:0;
-  background:linear-gradient(to top,rgba(5,5,8,0.97) 70%,transparent);
-  padding:20px 20px 18px;
-  display:flex;flex-direction:column;gap:10px;
-  z-index:50;
-}
+/* INTERACT PROMPT */
+#interact-prompt{position:fixed;bottom:160px;left:50%;transform:translateX(-50%);background:var(--ui-bg);border:1px solid var(--ui-border);border-radius:20px;padding:8px 20px;font-size:13px;color:var(--gold);z-index:50;backdrop-filter:blur(12px);pointer-events:none;opacity:0;transition:opacity 0.3s;display:flex;align-items:center;gap:8px}
+#interact-prompt.show{opacity:1}
+.key-badge{background:rgba(200,169,110,0.2);border:1px solid rgba(200,169,110,0.4);border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700}
 
-#tools-row {
-  display:flex;align-items:center;justify-content:center;gap:8px;
-}
-
-.tool-btn {
-  background:var(--ui-bg);
-  border:1px solid var(--ui-border);
-  color:var(--ui-text);
-  padding:0 18px;height:40px;
-  border-radius:20px;font-size:13px;
-  cursor:pointer;font-family:'Vazirmatn',Tahoma,sans-serif;
-  display:flex;align-items:center;gap:6px;
-  transition:all 0.2s;
-  backdrop-filter:blur(10px);
-  white-space:nowrap;
-}
+/* TOOLBAR */
+#toolbar{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(5,5,8,0.97) 70%,transparent);padding:20px 20px 18px;display:flex;flex-direction:column;gap:10px;z-index:50}
+#tools-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.tool-btn{background:var(--ui-bg);border:1px solid var(--ui-border);color:var(--ui-text);padding:0 16px;height:38px;border-radius:20px;font-size:12px;cursor:pointer;font-family:'Vazirmatn',Tahoma,sans-serif;display:flex;align-items:center;gap:6px;transition:all 0.2s;backdrop-filter:blur(10px);white-space:nowrap}
 .tool-btn:hover{background:rgba(200,169,110,0.12);border-color:rgba(200,169,110,0.4);color:var(--gold)}
 .tool-btn.active{background:rgba(200,169,110,0.2);border-color:var(--gold);color:var(--gold)}
 .tool-btn.primary{background:rgba(139,92,246,0.2);border-color:rgba(139,92,246,0.5);color:var(--accent2)}
-.tool-btn.primary:hover{background:rgba(139,92,246,0.3)}
-.tool-btn .icon{font-size:16px}
-
-#audio-row {
-  display:flex;align-items:center;justify-content:center;gap:10px;
-  font-size:13px;color:var(--ui-muted);
-}
-#vol-slider{width:100px;cursor:pointer}
-#play-btn {
-  background:none;border:1px solid var(--ui-border);
-  color:var(--ui-muted);padding:4px 14px;border-radius:12px;
-  font-size:12px;cursor:pointer;
-  font-family:'Vazirmatn',Tahoma,sans-serif;
-  transition:all 0.2s;
-}
+.tool-btn .icon{font-size:15px}
+#audio-row{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--ui-muted)}
+#vol-slider{width:90px;cursor:pointer}
+#play-btn{background:none;border:1px solid var(--ui-border);color:var(--ui-muted);padding:4px 14px;border-radius:12px;font-size:12px;cursor:pointer;font-family:'Vazirmatn',Tahoma,sans-serif;transition:all 0.2s}
 #play-btn:hover{color:var(--gold);border-color:rgba(200,169,110,0.4)}
 #play-btn.playing{color:var(--gold);border-color:rgba(200,169,110,0.4)}
 
-/* ─── CONTROLS GUIDE ──────────────────────────────────────────── */
-#ctrl-guide {
-  position:fixed;top:64px;right:16px;
-  background:var(--ui-bg);border:1px solid var(--ui-border);
-  border-radius:12px;padding:12px 16px;
-  font-size:12px;color:var(--ui-muted);
-  line-height:2.2;z-index:50;
-  backdrop-filter:blur(12px);
-  transition:opacity 0.3s;
-}
+/* CONTROLS GUIDE */
+#ctrl-guide{position:fixed;top:64px;right:16px;background:var(--ui-bg);border:1px solid var(--ui-border);border-radius:12px;padding:12px 16px;font-size:12px;color:var(--ui-muted);line-height:2.2;z-index:50;backdrop-filter:blur(12px);transition:opacity 0.3s}
 #ctrl-guide .k{color:var(--gold);font-weight:500}
-#ctrl-guide-toggle {
-  position:fixed;top:64px;right:16px;z-index:51;
-  background:none;border:none;cursor:pointer;
-  font-size:20px;padding:4px;
-  display:none;
-}
 
-/* ─── MINI MAP ────────────────────────────────────────────────── */
-#minimap-wrap {
-  position:fixed;bottom:110px;right:16px;
-  z-index:50;
-}
-#minimap {
-  width:100px;height:100px;
-  background:rgba(5,5,8,0.85);
-  border:1px solid var(--ui-border);
-  border-radius:10px;
-  backdrop-filter:blur(8px);
-  position:relative;overflow:hidden;
-}
-#minimap canvas{display:block}
-.minimap-label{
-  font-size:10px;color:var(--ui-muted);
-  text-align:center;margin-top:4px;letter-spacing:1px;
-}
-
-/* ─── DETAIL PANEL ────────────────────────────────────────────── */
-#detail-panel {
-  position:fixed;right:16px;top:50%;
-  transform:translateY(-50%) translateX(380px);
-  width:320px;
-  background:var(--ui-bg);border:1px solid var(--ui-border);
-  border-radius:16px;padding:0;
-  z-index:60;overflow:hidden;
-  transition:transform 0.4s cubic-bezier(0.23,1,0.32,1);
-  backdrop-filter:blur(16px);
-}
+/* DETAIL PANEL */
+#detail-panel{position:fixed;right:16px;top:50%;transform:translateY(-50%) translateX(380px);width:320px;background:var(--ui-bg);border:1px solid var(--ui-border);border-radius:16px;padding:0;z-index:60;overflow:hidden;transition:transform 0.4s cubic-bezier(0.23,1,0.32,1);backdrop-filter:blur(16px)}
 #detail-panel.open{transform:translateY(-50%) translateX(0)}
-.dp-thumb{
-  width:100%;height:180px;
-  background:#111;position:relative;overflow:hidden;
-}
-.dp-thumb canvas{position:absolute;inset:0}
+.dp-thumb{width:100%;height:180px;background:#111;position:relative;overflow:hidden}
 .dp-body{padding:20px}
-.dp-num{
-  font-size:11px;color:var(--gold);letter-spacing:3px;
-  margin-bottom:8px;font-weight:500;
-}
+.dp-num{font-size:11px;color:var(--gold);letter-spacing:3px;margin-bottom:8px;font-weight:500}
 .dp-title{font-size:22px;font-weight:700;margin-bottom:4px}
 .dp-artist{font-size:13px;color:var(--ui-muted);margin-bottom:16px}
 .dp-divider{height:1px;background:var(--ui-border);margin-bottom:16px}
 .dp-desc{font-size:13px;color:var(--ui-muted);line-height:1.9;margin-bottom:18px}
-.dp-meta{
-  display:grid;grid-template-columns:1fr 1fr;gap:10px;
-  margin-bottom:18px;
-}
-.dp-meta-item{
-  background:rgba(255,255,255,0.04);
-  border-radius:8px;padding:10px;
-}
+.dp-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.dp-meta-item{background:rgba(255,255,255,0.04);border-radius:8px;padding:10px}
 .dp-meta-label{font-size:11px;color:var(--ui-muted);letter-spacing:1px;margin-bottom:2px}
 .dp-meta-val{font-size:14px;font-weight:500;color:var(--gold)}
 .dp-actions{display:flex;gap:8px}
-.dp-action-btn{
-  flex:1;padding:10px;border-radius:10px;border:none;
-  font-family:'Vazirmatn',Tahoma,sans-serif;
-  font-size:13px;cursor:pointer;transition:all 0.2s;
-}
+.dp-action-btn{flex:1;padding:10px;border-radius:10px;border:none;font-family:'Vazirmatn',Tahoma,sans-serif;font-size:13px;cursor:pointer;transition:all 0.2s}
 .dp-action-primary{background:var(--gold);color:#1a1000;font-weight:700}
 .dp-action-primary:hover{background:var(--gold2)}
 .dp-action-secondary{background:rgba(255,255,255,0.06);color:var(--ui-text);border:1px solid var(--ui-border)}
 .dp-action-secondary:hover{background:rgba(255,255,255,0.1)}
-.dp-close{
-  position:absolute;top:12px;left:12px;
-  background:rgba(0,0,0,0.5);border:none;
-  color:rgba(255,255,255,0.7);width:28px;height:28px;
-  border-radius:50%;cursor:pointer;font-size:16px;
-  display:flex;align-items:center;justify-content:center;
-  transition:all 0.2s;z-index:2;
-}
+.dp-close{position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.5);border:none;color:rgba(255,255,255,0.7);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;z-index:2}
 .dp-close:hover{background:rgba(0,0,0,0.8);color:#fff}
 
-/* ─── UPLOAD PANEL ────────────────────────────────────────────── */
-#upload-overlay {
-  position:fixed;inset:0;
-  background:rgba(0,0,0,0.7);
-  z-index:90;display:none;align-items:center;justify-content:center;
-  backdrop-filter:blur(4px);
-}
+/* UPLOAD */
+#upload-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:90;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
 #upload-overlay.show{display:flex}
-#upload-panel {
-  background:#0e0e18;
-  border:1px solid var(--ui-border);
-  border-radius:20px;padding:32px;
-  width:380px;max-width:95vw;
-  position:relative;
-}
+#upload-panel{background:#0e0e18;border:1px solid var(--ui-border);border-radius:20px;padding:32px;width:380px;max-width:95vw;position:relative}
 .up-title{font-size:20px;font-weight:700;margin-bottom:6px}
 .up-sub{font-size:13px;color:var(--ui-muted);margin-bottom:22px}
 .up-label{font-size:12px;color:var(--ui-muted);margin-bottom:6px;letter-spacing:1px}
-#frame-select{
-  width:100%;background:#1a1a28;
-  border:1px solid var(--ui-border);
-  color:var(--ui-text);padding:10px 14px;
-  border-radius:10px;font-size:13px;
-  margin-bottom:16px;cursor:pointer;
-  font-family:'Vazirmatn',Tahoma,sans-serif;
-  direction:rtl;
-}
-#drop-zone{
-  border:1.5px dashed rgba(139,92,246,0.4);
-  border-radius:12px;padding:28px;
-  cursor:pointer;transition:all 0.25s;
-  text-align:center;color:var(--ui-muted);font-size:14px;
-  margin-bottom:16px;
-}
+#frame-select{width:100%;background:#1a1a28;border:1px solid var(--ui-border);color:var(--ui-text);padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:16px;cursor:pointer;font-family:'Vazirmatn',Tahoma,sans-serif;direction:rtl}
+#drop-zone{border:1.5px dashed rgba(139,92,246,0.4);border-radius:12px;padding:28px;cursor:pointer;transition:all 0.25s;text-align:center;color:var(--ui-muted);font-size:14px;margin-bottom:16px}
 #drop-zone:hover{background:rgba(139,92,246,0.08);border-color:rgba(139,92,246,0.7)}
 #drop-zone .dz-icon{font-size:36px;margin-bottom:8px;color:var(--accent2)}
 #file-input{display:none}
-#upload-close{
-  position:absolute;top:14px;left:16px;
-  background:rgba(255,255,255,0.06);border:none;
-  color:rgba(255,255,255,0.5);
-  width:30px;height:30px;border-radius:50%;
-  cursor:pointer;font-size:18px;transition:all 0.2s;
-}
+#upload-close{position:absolute;top:14px;left:16px;background:rgba(255,255,255,0.06);border:none;color:rgba(255,255,255,0.5);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:18px;transition:all 0.2s}
 #upload-close:hover{background:rgba(255,255,255,0.12);color:#fff}
 
-/* ─── TOAST ───────────────────────────────────────────────────── */
-#toast {
-  position:fixed;top:72px;left:50%;transform:translateX(-50%);
-  background:var(--ui-bg);border:1px solid var(--ui-border);
-  border-radius:24px;padding:10px 22px;
-  font-size:14px;color:var(--ui-text);
-  z-index:100;white-space:nowrap;
-  backdrop-filter:blur(12px);
-  transition:opacity 0.4s,transform 0.4s;
-  pointer-events:none;
-}
+/* TOAST */
+#toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:var(--ui-bg);border:1px solid var(--ui-border);border-radius:24px;padding:10px 22px;font-size:14px;color:var(--ui-text);z-index:100;white-space:nowrap;backdrop-filter:blur(12px);transition:opacity 0.4s,transform 0.4s;pointer-events:none}
 #toast.hidden{opacity:0;transform:translateX(-50%) translateY(-12px)}
 
-/* ─── PROGRESS BAR ─────────────────────────────────────────────── */
-#progress-wrap {
-  position:fixed;top:0;left:0;right:0;height:2px;z-index:300;
-  background:rgba(255,255,255,0.05);
-}
-#progress-bar {
-  height:100%;width:0;
-  background:linear-gradient(90deg,var(--gold),var(--gold2));
-  transition:width 0.3s;
-}
+/* PROGRESS */
+#progress-wrap{position:fixed;top:0;left:0;right:0;height:2px;z-index:300;background:rgba(255,255,255,0.05)}
+#progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width 0.3s}
 
-/* ─── TOUR INDICATOR ──────────────────────────────────────────── */
-#tour-bar {
-  position:fixed;top:64px;left:50%;transform:translateX(-50%);
-  background:rgba(139,92,246,0.2);
-  border:1px solid rgba(139,92,246,0.4);
-  border-radius:24px;padding:8px 20px;
-  font-size:13px;color:var(--accent2);
-  z-index:50;display:none;align-items:center;gap:10px;
-  backdrop-filter:blur(8px);
-}
-#tour-bar.show{display:flex}
-#tour-dots{display:flex;gap:5px;align-items:center}
-.tour-dot{width:6px;height:6px;border-radius:50%;background:rgba(139,92,246,0.4)}
-.tour-dot.active{background:var(--accent2);width:14px;border-radius:3px}
-
-/* ─── ROOM LABEL (3D floating) ────────────────────────────────── */
-#room-label{
-  position:fixed;bottom:130px;left:20px;
-  font-size:11px;letter-spacing:3px;
-  color:var(--ui-muted);text-transform:uppercase;
-  z-index:50;pointer-events:none;
-  opacity:0;transition:opacity 0.5s;
-}
-#room-label.show{opacity:1}
-
-/* ─── FULLSCREEN VIEWER ────────────────────────────────────────── */
-#viewer-overlay {
-  position:fixed;inset:0;background:#000;
-  z-index:150;display:none;
-  align-items:center;justify-content:center;
-  flex-direction:column;
-}
+/* VIEWER */
+#viewer-overlay{position:fixed;inset:0;background:#000;z-index:150;display:none;align-items:center;justify-content:center;flex-direction:column}
 #viewer-overlay.show{display:flex}
-#viewer-img{
-  max-width:90vw;max-height:80vh;
-  object-fit:contain;border-radius:4px;
-}
-#viewer-caption{
-  margin-top:20px;text-align:center;
-}
+#viewer-close{position:fixed;top:20px;right:20px;background:rgba(255,255,255,0.1);border:none;color:#fff;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#viewer-caption{margin-top:20px;text-align:center}
 #viewer-caption h2{font-size:20px;font-weight:700;color:var(--gold)}
 #viewer-caption p{font-size:13px;color:var(--ui-muted);margin-top:4px}
-#viewer-close{
-  position:fixed;top:20px;right:20px;
-  background:rgba(255,255,255,0.1);border:none;
-  color:#fff;width:40px;height:40px;border-radius:50%;
-  font-size:20px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-}
 
+/* MINIMAP */
+#minimap-wrap{position:fixed;bottom:110px;right:16px;z-index:50}
+#minimap{width:100px;height:100px;background:rgba(5,5,8,0.85);border:1px solid var(--ui-border);border-radius:10px;backdrop-filter:blur(8px);position:relative;overflow:hidden}
+.minimap-label{font-size:10px;color:var(--ui-muted);text-align:center;margin-top:4px;letter-spacing:1px}
+
+/* LOCK OVERLAY */
+#lock-msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:80;pointer-events:none;opacity:0;transition:opacity 0.5s}
+#lock-msg.show{opacity:1}
+.lock-inner{background:rgba(0,0,0,0.8);border:1px solid var(--ui-border);border-radius:16px;padding:24px 32px;text-align:center;backdrop-filter:blur(16px)}
+.lock-inner h3{font-size:18px;color:var(--gold);margin-bottom:8px}
+.lock-inner p{font-size:13px;color:var(--ui-muted)}
 </style>
 </head>
 <body>
 
-<!-- Progress bar -->
 <div id="progress-wrap"><div id="progress-bar"></div></div>
 
-<!-- Welcome screen -->
+<!-- Welcome -->
 <div id="welcome">
   <div class="welcome-particles" id="particles"></div>
   <div class="welcome-logo">🏛</div>
   <h1 class="welcome-title">گالری متاورس</h1>
   <p class="welcome-sub">نمایشگاه هنر دیجیتال</p>
-  <button class="welcome-btn" onclick="enterGallery()">ورود به گالری</button>
-  <div class="welcome-stats">
-    <div class="ws-item"><div class="ws-num">۱۲</div><div class="ws-label">تابلو</div></div>
-    <div class="ws-item"><div class="ws-num">۴</div><div class="ws-label">سالن</div></div>
-    <div class="ws-item"><div class="ws-num">∞</div><div class="ws-label">الهام</div></div>
+  <div class="welcome-hint">
+    <span>WASD</span> — حرکت &nbsp;|&nbsp; <span>ماوس</span> — نگاه کردن<br>
+    <span>E</span> — تعامل با تابلو &nbsp;|&nbsp; <span>ESC</span> — بستن منو
   </div>
+  <button class="welcome-btn" onclick="enterGallery()">ورود به گالری</button>
+</div>
+
+<!-- Crosshair -->
+<div id="crosshair">
+  <svg width="24" height="24" viewBox="0 0 24 24">
+    <line x1="12" y1="4" x2="12" y2="10" stroke="#c8a96e" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="12" y1="14" x2="12" y2="20" stroke="#c8a96e" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="4" y1="12" x2="10" y2="12" stroke="#c8a96e" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="14" y1="12" x2="20" y2="12" stroke="#c8a96e" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="12" cy="12" r="1.5" fill="#c8a96e"/>
+  </svg>
 </div>
 
 <!-- Top HUD -->
 <div id="hud-top">
   <div class="hud-logo"><span>🏛</span> گالری متاورس</div>
-  <div id="artwork-info-bar" class="hidden">
-    <div id="ai-title">—</div>
-    <div id="ai-sep">·</div>
-    <div id="ai-artist">—</div>
-    <div id="ai-sep2" style="color:var(--ui-border);font-size:18px">·</div>
-    <div id="ai-year" style="font-size:12px;color:var(--ui-muted)">—</div>
-  </div>
   <div style="width:140px"></div>
 </div>
 
-<!-- Controls guide -->
+<!-- Info bar -->
+<div id="artwork-info-bar">
+  <div id="ai-title">—</div>
+  <div id="ai-sep">·</div>
+  <div id="ai-artist">—</div>
+  <div id="ai-sep2" style="color:var(--ui-border);font-size:18px">·</div>
+  <div id="ai-year">—</div>
+</div>
+
+<!-- Interact prompt -->
+<div id="interact-prompt">
+  <span class="key-badge">E</span>
+  <span>برای دیدن جزئیات</span>
+</div>
+
+<!-- Controls -->
 <div id="ctrl-guide">
-  <div><span class="k">درگ</span> — چرخش دوربین</div>
-  <div><span class="k">اسکرول</span> — زوم</div>
-  <div><span class="k">← →</span> — چرخش</div>
-  <div><span class="k">↑ ↓</span> — زوم</div>
-  <div><span class="k">W A S D</span> — حرکت</div>
-  <div><span class="k">کلیک تابلو</span> — اطلاعات</div>
+  <div><span class="k">WASD</span> — حرکت</div>
+  <div><span class="k">ماوس</span> — نگاه</div>
+  <div><span class="k">E</span> — تعامل تابلو</div>
+  <div><span class="k">ESC</span> — آزاد کردن ماوس</div>
+  <div><span class="k">کلیک</span> — قفل ماوس</div>
 </div>
 
-<!-- Tour indicator -->
-<div id="tour-bar">
-  <span>🎯 تور خودکار</span>
-  <div id="tour-dots"></div>
-  <button onclick="doTour()" style="background:none;border:none;color:var(--accent2);cursor:pointer;font-size:18px;padding:0">✕</button>
-</div>
-
-<!-- Room label -->
-<div id="room-label">سالن اصلی</div>
-
-<!-- Mini map -->
-<div id="minimap-wrap">
-  <div id="minimap">
-    <canvas id="minimap-canvas" width="100" height="100"></canvas>
+<!-- Lock message -->
+<div id="lock-msg">
+  <div class="lock-inner">
+    <h3>🖱 برای کنترل کلیک کن</h3>
+    <p>ماوس قفل می‌شه تا آزادانه نگاه کنی</p>
   </div>
+</div>
+
+<!-- Minimap -->
+<div id="minimap-wrap">
+  <div id="minimap"><canvas id="minimap-canvas" width="100" height="100"></canvas></div>
   <div class="minimap-label">نقشه</div>
 </div>
 
@@ -458,22 +227,10 @@ canvas:active{cursor:grabbing}
     <div class="dp-divider"></div>
     <div class="dp-desc" id="dp-desc">—</div>
     <div class="dp-meta">
-      <div class="dp-meta-item">
-        <div class="dp-meta-label">سال</div>
-        <div class="dp-meta-val" id="dp-year">—</div>
-      </div>
-      <div class="dp-meta-item">
-        <div class="dp-meta-label">سبک</div>
-        <div class="dp-meta-val" id="dp-style">—</div>
-      </div>
-      <div class="dp-meta-item">
-        <div class="dp-meta-label">ابعاد</div>
-        <div class="dp-meta-val" id="dp-size">—</div>
-      </div>
-      <div class="dp-meta-item">
-        <div class="dp-meta-label">تکنیک</div>
-        <div class="dp-meta-val" id="dp-tech">—</div>
-      </div>
+      <div class="dp-meta-item"><div class="dp-meta-label">سال</div><div class="dp-meta-val" id="dp-year">—</div></div>
+      <div class="dp-meta-item"><div class="dp-meta-label">سبک</div><div class="dp-meta-val" id="dp-style">—</div></div>
+      <div class="dp-meta-item"><div class="dp-meta-label">ابعاد</div><div class="dp-meta-val" id="dp-size">—</div></div>
+      <div class="dp-meta-item"><div class="dp-meta-label">تکنیک</div><div class="dp-meta-val" id="dp-tech">—</div></div>
     </div>
     <div class="dp-actions">
       <button class="dp-action-btn dp-action-primary" onclick="openUpload()">آپلود تصویر</button>
@@ -485,7 +242,7 @@ canvas:active{cursor:grabbing}
 <!-- Toast -->
 <div id="toast" class="hidden">پیام</div>
 
-<!-- Upload overlay -->
+<!-- Upload -->
 <div id="upload-overlay">
   <div id="upload-panel">
     <button id="upload-close" onclick="closeUpload()">✕</button>
@@ -507,21 +264,16 @@ canvas:active{cursor:grabbing}
 <div id="viewer-overlay">
   <button id="viewer-close" onclick="closeViewer()">✕</button>
   <canvas id="viewer-canvas" width="800" height="600" style="max-width:90vw;max-height:80vh;border-radius:4px"></canvas>
-  <div id="viewer-caption">
-    <h2 id="vc-title">—</h2>
-    <p id="vc-artist">—</p>
-  </div>
+  <div id="viewer-caption"><h2 id="vc-title">—</h2><p id="vc-artist">—</p></div>
 </div>
 
-<!-- Bottom toolbar -->
+<!-- Toolbar -->
 <div id="toolbar">
   <div id="tools-row">
     <button class="tool-btn" onclick="goHome()"><span class="icon">⬤</span> ورودی</button>
-    <button class="tool-btn" id="tour-btn" onclick="doTour()"><span class="icon">▶</span> تور گالری</button>
     <button class="tool-btn primary" onclick="openUpload()"><span class="icon">⬆</span> آپلود</button>
     <button class="tool-btn" id="light-btn" onclick="toggleLight()"><span class="icon">☀</span> نور</button>
     <button class="tool-btn" id="fog-btn" onclick="toggleFog()"><span class="icon">🌫</span> مه</button>
-    <button class="tool-btn" id="auto-btn" onclick="toggleAuto()"><span class="icon">🔄</span> گردش خودکار</button>
     <button class="tool-btn" onclick="resetCamera()"><span class="icon">🎯</span> ریست</button>
   </div>
   <div id="audio-row">
@@ -534,986 +286,550 @@ canvas:active{cursor:grabbing}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-// ═══════════════════════════════════════════════════════════════════
-//  داده‌ی تابلوها
-// ═══════════════════════════════════════════════════════════════════
+// ═══════════════════════ داده تابلوها ═══════════════════════
 const ARTWORKS = [
-  // دیوار پشت (z=-10)
-  {
-    title:"سکوت آبی",artist:"آرمان حسینی",year:"۱۴۰۲",style:"انتزاعی",tech:"دیجیتال",size:"۸۰×۶۰",
-    desc:"اثری در باب سکوت و آرامش اعماق اقیانوس — آبی‌هایی که زبانِ بی‌زبانی می‌گویند.",
-    c1:"#0d2040",c2:"#1a4a80",ac:"#7ab8f5",
-    pos:[-6.5,2.2,-9.78],ry:0
-  },
-  {
-    title:"آتش درون",artist:"نیلوفر رضایی",year:"۱۴۰۳",style:"اکسپرسیونیسم",tech:"آکریلیک+دیجیتال",size:"۱۰۰×۸۰",
-    desc:"انرژی سرکوب‌شده و اشتیاق سوزانِ درون — شعله‌ای که به آرامش نمی‌نشیند.",
-    c1:"#3a0800",c2:"#c0390d",ac:"#ffb347",
-    pos:[0,2.2,-9.78],ry:0
-  },
-  {
-    title:"جنگل ذهن",artist:"کاوه مرادی",year:"۱۴۰۱",style:"سوررئالیسم",tech:"روغن+دیجیتال",size:"۹۰×۷۰",
-    desc:"جنگلی که در ذهن رشد می‌کند — شاخه‌های فکر، ریشه‌های خاطره، برگ‌های رویا.",
-    c1:"#0a1f0a",c2:"#1a5c1a",ac:"#a8ff80",
-    pos:[6.5,2.2,-9.78],ry:0
-  },
-  // دیوار چپ (x=-10)
-  {
-    title:"رویای طلایی",artist:"شیرین احمدی",year:"۱۴۰۲",style:"اکسپرسیونیسم انتزاعی",tech:"دیجیتال",size:"۷۰×۹۰",
-    desc:"لحظه‌ای بین خواب و بیداری — جایی که طلا می‌بارد و زمان معنا ندارد.",
-    c1:"#1e1000",c2:"#8b6000",ac:"#ffd700",
-    pos:[-9.78,2.2,-5],ry:Math.PI/2
-  },
-  {
-    title:"خلاء بنفش",artist:"داریوش نجفی",year:"۱۴۰۳",style:"مینیمالیسم",tech:"دیجیتال",size:"۸۰×۶۰",
-    desc:"سفر به درون خلأ — جایی که همه‌چیز بنفش می‌شود و سکوت صدای خودش را می‌دهد.",
-    c1:"#0f0020",c2:"#5a1a9a",ac:"#d4a0ff",
-    pos:[-9.78,2.2,2],ry:Math.PI/2
-  },
-  // دیوار راست (x=+10)
-  {
-    title:"امواج صورتی",artist:"مریم قاسمی",year:"۱۴۰۱",style:"نئو‌اکسپرسیونیسم",tech:"دیجیتال",size:"۹۰×۷۰",
-    desc:"موج‌های احساس که هیچ‌گاه متوقف نمی‌شوند — صورتی‌هایی که عشق را فریاد می‌زنند.",
-    c1:"#2a0015",c2:"#a0205a",ac:"#ff90c0",
-    pos:[9.78,2.2,-5],ry:-Math.PI/2
-  },
-  {
-    title:"زمستان سفید",artist:"علی صادقی",year:"۱۴۰۲",style:"مینیمالیسم",tech:"دیجیتال",size:"۸۰×۸۰",
-    desc:"سکوتِ سردِ زمستان — سپیدی‌ای که همه‌چیز را در بر می‌گیرد و آرام می‌کند.",
-    c1:"#0e1820",c2:"#2a4a6a",ac:"#e8f4ff",
-    pos:[9.78,2.2,2],ry:-Math.PI/2
-  },
-  // دیوار جلو (z=+10)
-  {
-    title:"صبح سرخ",artist:"فاطمه کریمی",year:"۱۴۰۳",style:"امپرسیونیسم",tech:"دیجیتال",size:"۱۰۰×۷۰",
-    desc:"طلوع آفتاب بر فراز کوه‌های بی‌نام — لحظه‌ای که شب به روز تسلیم می‌شود.",
-    c1:"#2a0800",c2:"#d45020",ac:"#ffc080",
-    pos:[-5,2.2,9.78],ry:Math.PI
-  },
-  {
-    title:"اعماق فیروزه‌ای",artist:"رضا علوی",year:"۱۴۰۱",style:"انتزاعی",tech:"ترکیب‌مواد",size:"۷۰×۹۰",
-    desc:"زیر سطح آب‌های آرام — جایی که نور شکسته می‌شود و دنیایی دیگر آغاز می‌شود.",
-    c1:"#001a1a",c2:"#00778a",ac:"#40e8e0",
-    pos:[5,2.2,9.78],ry:Math.PI
-  },
-  // تابلوهای اضافی (دیوار پشت بالاتر)
-  {
-    title:"ذهن مکعبی",artist:"سارا محمدی",year:"۱۴۰۰",style:"کوبیسم دیجیتال",tech:"دیجیتال",size:"۶۰×۶۰",
-    desc:"دنیا از منشور مکعب دیده می‌شود — واقعیت تکه‌تکه شده و باز ترکیب یافته.",
-    c1:"#1a0a2a",c2:"#4a2080",ac:"#c8a0ff",
-    pos:[-3.5,4.2,-9.78],ry:0,small:true
-  },
-  {
-    title:"طبیعت بی‌طبیعت",artist:"محسن تهرانی",year:"۱۴۰۲",style:"هایپرواقع‌گرایی",tech:"دیجیتال",size:"۶۰×۶۰",
-    desc:"طبیعت در دورانِ دیجیتال — گل‌هایی که از صفر و یک ساخته شده‌اند.",
-    c1:"#0a180a",c2:"#2a5c20",ac:"#c8ff90",
-    pos:[3.5,4.2,-9.78],ry:0,small:true
-  },
-  {
-    title:"شهر نئون",artist:"پوریا حیدری",year:"۱۴۰۳",style:"سایبرپانک",tech:"دیجیتال",size:"۶۰×۶۰",
-    desc:"شهری که هرگز نمی‌خوابد — نئون‌های رنگارنگ در بارانِ شب.",
-    c1:"#00001a",c2:"#002060",ac:"#00ffff",
-    pos:[0,4.2,-9.78],ry:0,small:true
-  },
+  {title:"سکوت آبی",artist:"آرمان حسینی",year:"۱۴۰۲",style:"انتزاعی",tech:"دیجیتال",size:"۸۰×۶۰",
+   desc:"اثری در باب سکوت و آرامش اعماق اقیانوس — آبی‌هایی که زبانِ بی‌زبانی می‌گویند.",
+   c1:"#0d2040",c2:"#1a4a80",ac:"#7ab8f5",pos:[-6.5,2.2,-9.78],ry:0},
+  {title:"آتش درون",artist:"نیلوفر رضایی",year:"۱۴۰۳",style:"اکسپرسیونیسم",tech:"آکریلیک+دیجیتال",size:"۱۰۰×۸۰",
+   desc:"انرژی سرکوب‌شده و اشتیاق سوزانِ درون — شعله‌ای که به آرامش نمی‌نشیند.",
+   c1:"#3a0800",c2:"#c0390d",ac:"#ffb347",pos:[0,2.2,-9.78],ry:0},
+  {title:"جنگل ذهن",artist:"کاوه مرادی",year:"۱۴۰۱",style:"سوررئالیسم",tech:"روغن+دیجیتال",size:"۹۰×۷۰",
+   desc:"جنگلی که در ذهن رشد می‌کند — شاخه‌های فکر، ریشه‌های خاطره، برگ‌های رویا.",
+   c1:"#0a1f0a",c2:"#1a5c1a",ac:"#a8ff80",pos:[6.5,2.2,-9.78],ry:0},
+  {title:"رویای طلایی",artist:"شیرین احمدی",year:"۱۴۰۲",style:"اکسپرسیونیسم انتزاعی",tech:"دیجیتال",size:"۷۰×۹۰",
+   desc:"لحظه‌ای بین خواب و بیداری — جایی که طلا می‌بارد و زمان معنا ندارد.",
+   c1:"#1e1000",c2:"#8b6000",ac:"#ffd700",pos:[-9.78,2.2,-5],ry:Math.PI/2},
+  {title:"خلاء بنفش",artist:"داریوش نجفی",year:"۱۴۰۳",style:"مینیمالیسم",tech:"دیجیتال",size:"۸۰×۶۰",
+   desc:"سفر به درون خلأ — جایی که همه‌چیز بنفش می‌شود و سکوت صدای خودش را می‌دهد.",
+   c1:"#0f0020",c2:"#5a1a9a",ac:"#d4a0ff",pos:[-9.78,2.2,2],ry:Math.PI/2},
+  {title:"امواج صورتی",artist:"مریم قاسمی",year:"۱۴۰۱",style:"نئو‌اکسپرسیونیسم",tech:"دیجیتال",size:"۹۰×۷۰",
+   desc:"موج‌های احساس که هیچ‌گاه متوقف نمی‌شوند — صورتی‌هایی که عشق را فریاد می‌زنند.",
+   c1:"#2a0015",c2:"#a0205a",ac:"#ff90c0",pos:[9.78,2.2,-5],ry:-Math.PI/2},
+  {title:"زمستان سفید",artist:"علی صادقی",year:"۱۴۰۲",style:"مینیمالیسم",tech:"دیجیتال",size:"۸۰×۸۰",
+   desc:"سکوتِ سردِ زمستان — سپیدی‌ای که همه‌چیز را در بر می‌گیرد و آرام می‌کند.",
+   c1:"#0e1820",c2:"#2a4a6a",ac:"#e8f4ff",pos:[9.78,2.2,2],ry:-Math.PI/2},
+  {title:"صبح سرخ",artist:"فاطمه کریمی",year:"۱۴۰۳",style:"امپرسیونیسم",tech:"دیجیتال",size:"۱۰۰×۷۰",
+   desc:"طلوع آفتاب بر فراز کوه‌های بی‌نام — لحظه‌ای که شب به روز تسلیم می‌شود.",
+   c1:"#2a0800",c2:"#d45020",ac:"#ffc080",pos:[-5,2.2,9.78],ry:Math.PI},
+  {title:"اعماق فیروزه‌ای",artist:"رضا علوی",year:"۱۴۰۱",style:"انتزاعی",tech:"ترکیب‌مواد",size:"۷۰×۹۰",
+   desc:"زیر سطح آب‌های آرام — جایی که نور شکسته می‌شود و دنیایی دیگر آغاز می‌شود.",
+   c1:"#001a1a",c2:"#00778a",ac:"#40e8e0",pos:[5,2.2,9.78],ry:Math.PI},
+  {title:"ذهن مکعبی",artist:"سارا محمدی",year:"۱۴۰۰",style:"کوبیسم دیجیتال",tech:"دیجیتال",size:"۶۰×۶۰",
+   desc:"دنیا از منشور مکعب دیده می‌شود — واقعیت تکه‌تکه شده و باز ترکیب یافته.",
+   c1:"#1a0a2a",c2:"#4a2080",ac:"#c8a0ff",pos:[-3.5,4.2,-9.78],ry:0,small:true},
+  {title:"طبیعت بی‌طبیعت",artist:"محسن تهرانی",year:"۱۴۰۲",style:"هایپرواقع‌گرایی",tech:"دیجیتال",size:"۶۰×۶۰",
+   desc:"طبیعت در دورانِ دیجیتال — گل‌هایی که از صفر و یک ساخته شده‌اند.",
+   c1:"#0a180a",c2:"#2a5c20",ac:"#c8ff90",pos:[3.5,4.2,-9.78],ry:0,small:true},
+  {title:"شهر نئون",artist:"پوریا حیدری",year:"۱۴۰۳",style:"سایبرپانک",tech:"دیجیتال",size:"۶۰×۶۰",
+   desc:"شهری که هرگز نمی‌خوابد — نئون‌های رنگارنگ در بارانِ شب.",
+   c1:"#00001a",c2:"#002060",ac:"#00ffff",pos:[0,4.2,-9.78],ry:0,small:true},
 ];
 
-// ═══════════════════════════════════════════════════════════════════
-//  Welcome screen particles
-// ═══════════════════════════════════════════════════════════════════
+// ═══════════════════════ Particles ═══════════════════════
 (function(){
-  const c = document.getElementById('particles');
+  const c=document.getElementById('particles');
   for(let i=0;i<50;i++){
-    const p = document.createElement('div');
-    p.className = 'particle';
-    p.style.left = Math.random()*100+'%';
-    p.style.bottom = -5+'px';
-    p.style.width = p.style.height = (1+Math.random()*2)+'px';
-    p.style.animationDuration = (4+Math.random()*8)+'s';
-    p.style.animationDelay = (Math.random()*8)+'s';
+    const p=document.createElement('div');p.className='particle';
+    p.style.left=Math.random()*100+'%';p.style.bottom='-5px';
+    p.style.width=p.style.height=(1+Math.random()*2)+'px';
+    p.style.animationDuration=(4+Math.random()*8)+'s';
+    p.style.animationDelay=(Math.random()*8)+'s';
     c.appendChild(p);
   }
 })();
 
-// ═══════════════════════════════════════════════════════════════════
-//  Three.js صحنه
-// ═══════════════════════════════════════════════════════════════════
+// ═══════════════════════ Scene ═══════════════════════
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x050508);
-scene.fog = new THREE.Fog(0x050508, 16, 34);
+scene.fog = new THREE.Fog(0x050508, 12, 28);
 
-const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 100);
-camera.position.set(0, 1.8, 9);
+const W0 = innerWidth, H0 = innerHeight;
+const camera = new THREE.PerspectiveCamera(75, W0/H0, 0.05, 80);
+camera.position.set(0, 1.7, 8);
 
-const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
-renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(W0, H0);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 document.body.insertBefore(renderer.domElement, document.body.firstChild);
 
-// ═══════════════════════════════════════════════════════════════════
-//  تکسچرسازی پروسیجرال
-// ═══════════════════════════════════════════════════════════════════
-function makeArtTex(art, w=512, h=384) {
-  const cv = document.createElement('canvas');
-  cv.width = w; cv.height = h;
-  const x = cv.getContext('2d');
-
-  // پس‌زمینه gradient
-  const g = x.createLinearGradient(0, 0, w * 0.7, h);
-  g.addColorStop(0, art.c1);
-  g.addColorStop(0.5, art.c2);
-  g.addColorStop(1, art.c1);
-  x.fillStyle = g; x.fillRect(0,0,w,h);
-
-  // لایه‌های radial glow
-  x.globalAlpha = 0.4;
+// ═══════════════════════ Art textures ═══════════════════════
+function makeArtTex(art, w=512, h=384){
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,w*0.7,h);
+  g.addColorStop(0,art.c1);g.addColorStop(0.5,art.c2);g.addColorStop(1,art.c1);
+  x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.globalAlpha=0.4;
   for(let i=0;i<14;i++){
-    const r = x.createRadialGradient(
-      Math.random()*w, Math.random()*h, 0,
-      Math.random()*w, Math.random()*h, 80+Math.random()*140
-    );
-    r.addColorStop(0, art.ac+'90');
-    r.addColorStop(1,'transparent');
-    x.fillStyle = r; x.fillRect(0,0,w,h);
+    const r=x.createRadialGradient(Math.random()*w,Math.random()*h,0,Math.random()*w,Math.random()*h,80+Math.random()*140);
+    r.addColorStop(0,art.ac+'90');r.addColorStop(1,'transparent');
+    x.fillStyle=r;x.fillRect(0,0,w,h);
   }
-
-  // خطوط هنری
-  x.globalAlpha = 0.25;
+  x.globalAlpha=0.2;
   for(let i=0;i<30;i++){
-    x.beginPath();
-    x.moveTo(Math.random()*w, Math.random()*h);
-    const pts = 3+Math.floor(Math.random()*4);
-    for(let j=0;j<pts;j++) x.lineTo(Math.random()*w, Math.random()*h);
-    x.strokeStyle = art.ac;
-    x.lineWidth = Math.random()*3;
-    x.globalAlpha = 0.1 + Math.random()*0.25;
-    x.stroke();
+    x.beginPath();x.moveTo(Math.random()*w,Math.random()*h);
+    for(let j=0;j<4;j++) x.lineTo(Math.random()*w,Math.random()*h);
+    x.strokeStyle=art.ac;x.lineWidth=Math.random()*3;
+    x.globalAlpha=0.1+Math.random()*0.2;x.stroke();
   }
-
-  // نقاط نور
-  x.globalAlpha = 0.15;
+  x.globalAlpha=0.15;
   for(let i=0;i<8;i++){
-    const cx = Math.random()*w, cy = Math.random()*h;
-    const r2 = x.createRadialGradient(cx,cy,0,cx,cy,30+Math.random()*50);
-    r2.addColorStop(0,'#ffffff');
-    r2.addColorStop(1,'transparent');
-    x.fillStyle = r2; x.fillRect(0,0,w,h);
+    const cx=Math.random()*w,cy=Math.random()*h;
+    const r2=x.createRadialGradient(cx,cy,0,cx,cy,30+Math.random()*50);
+    r2.addColorStop(0,'#ffffff');r2.addColorStop(1,'transparent');
+    x.fillStyle=r2;x.fillRect(0,0,w,h);
   }
-
-  // حاشیه تاریک
-  x.globalAlpha = 0.35;
-  const vignette = x.createRadialGradient(w/2,h/2,Math.min(w,h)*0.3, w/2,h/2,Math.max(w,h)*0.75);
-  vignette.addColorStop(0,'transparent');
-  vignette.addColorStop(1,'rgba(0,0,0,0.7)');
-  x.fillStyle = vignette; x.fillRect(0,0,w,h);
-
-  // نوار عنوان
-  x.globalAlpha = 1;
-  const barH = h * 0.19;
-  const barY = h - barH;
-  x.fillStyle = 'rgba(0,0,0,0.62)';
-  x.fillRect(0, barY, w, barH);
-
-  // خط طلایی
-  x.fillStyle = art.ac + 'aa';
-  x.fillRect(0, barY, w, 2);
-
-  // عنوان
-  x.fillStyle = art.ac;
-  x.font = `bold ${w/22}px serif`;
-  x.textAlign = 'center';
-  x.fillText(art.title, w/2, barY + barH*0.45);
-
-  // هنرمند
-  x.fillStyle = 'rgba(255,255,255,0.55)';
-  x.font = `${w/30}px sans-serif`;
-  x.fillText(art.artist + ' — ' + art.year, w/2, barY + barH*0.78);
-
+  x.globalAlpha=0.35;
+  const vig=x.createRadialGradient(w/2,h/2,Math.min(w,h)*0.3,w/2,h/2,Math.max(w,h)*0.75);
+  vig.addColorStop(0,'transparent');vig.addColorStop(1,'rgba(0,0,0,0.7)');
+  x.fillStyle=vig;x.fillRect(0,0,w,h);
+  x.globalAlpha=1;
+  const barH=h*0.19,barY=h-barH;
+  x.fillStyle='rgba(0,0,0,0.62)';x.fillRect(0,barY,w,barH);
+  x.fillStyle=art.ac+'aa';x.fillRect(0,barY,w,2);
+  x.fillStyle=art.ac;x.font=`bold ${w/22}px serif`;x.textAlign='center';
+  x.fillText(art.title,w/2,barY+barH*0.45);
+  x.fillStyle='rgba(255,255,255,0.55)';x.font=`${w/30}px sans-serif`;
+  x.fillText(art.artist+' — '+art.year,w/2,barY+barH*0.78);
   return cv;
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  ساخت تابلوها
-// ═══════════════════════════════════════════════════════════════════
-const paintingMeshes = [];
-const artCanvases = [];
+// ═══════════════════════ Build paintings ═══════════════════════
+const paintingMeshes=[];
+const artCanvases=[];
 
-ARTWORKS.forEach((art,i) => {
-  const W = art.small ? 2.4 : 3.2;
-  const H = art.small ? 2.0 : 2.6;
-  const D = 0.06;
+ARTWORKS.forEach((art,i)=>{
+  const PW=art.small?2.4:3.2, PH=art.small?2.0:2.6, D=0.06;
+  const frameMat=new THREE.MeshStandardMaterial({color:0x9a7830,metalness:0.75,roughness:0.25});
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(PW+0.3,PH+0.3,D),frameMat);
+  frame.position.set(...art.pos);frame.rotation.y=art.ry;frame.castShadow=true;scene.add(frame);
+  const innerFrame=new THREE.Mesh(new THREE.BoxGeometry(PW+0.05,PH+0.05,D+0.01),
+    new THREE.MeshStandardMaterial({color:0x4a3010,metalness:0.5,roughness:0.5}));
+  innerFrame.position.set(...art.pos);innerFrame.rotation.y=art.ry;scene.add(innerFrame);
 
-  // قاب
-  const frameMat = new THREE.MeshStandardMaterial({
-    color: 0x9a7830, metalness: 0.75, roughness: 0.25
-  });
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(W+0.3, H+0.3, D), frameMat);
-  frame.position.set(...art.pos);
-  frame.rotation.y = art.ry;
-  frame.castShadow = true;
-  scene.add(frame);
+  const cv=makeArtTex(art);artCanvases[i]=cv;
+  const tex=new THREE.CanvasTexture(cv);
+  const painting=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),
+    new THREE.MeshStandardMaterial({map:tex,roughness:0.85,metalness:0.0}));
+  const offset=0.055;
+  let ox=0,oz=0;
+  if(art.ry===0) oz=offset;
+  else if(art.ry>0) ox=offset;
+  else if(art.ry<0) ox=-offset;
+  else oz=-offset;
+  painting.position.set(art.pos[0]+ox,art.pos[1],art.pos[2]+oz);
+  painting.rotation.y=art.ry;
+  painting.userData={artIdx:i};
+  scene.add(painting);paintingMeshes.push(painting);
 
-  // لبه داخلی قاب (تیره‌تر)
-  const innerFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(W+0.05, H+0.05, D+0.01),
-    new THREE.MeshStandardMaterial({color:0x4a3010,metalness:0.5,roughness:0.5})
-  );
-  innerFrame.position.set(...art.pos);
-  innerFrame.rotation.y = art.ry;
-  scene.add(innerFrame);
-
-  // بوم — canvas texture
-  const cv = makeArtTex(art);
-  artCanvases[i] = cv;
-  const tex = new THREE.CanvasTexture(cv);
-  const painting = new THREE.Mesh(
-    new THREE.PlaneGeometry(W, H),
-    new THREE.MeshStandardMaterial({map:tex, roughness:0.85, metalness:0.0})
-  );
-
-  const offset = 0.055;
-  let ox=0, oz=0;
-  if(art.ry === 0)         oz = offset;
-  else if(art.ry > 0)      ox = offset;
-  else if(art.ry < 0)      ox = -offset;
-  else if(Math.abs(art.ry - Math.PI) < 0.1) oz = -offset;
-
-  painting.position.set(art.pos[0]+ox, art.pos[1], art.pos[2]+oz);
-  painting.rotation.y = art.ry;
-  painting.userData = {artIdx: i};
-  scene.add(painting);
-  paintingMeshes.push(painting);
-
-  // نور اسپات
-  const sl = new THREE.SpotLight(0xfff8e8, 2.2, 9, 0.38, 0.6);
-  let slx = art.pos[0], slz = art.pos[2];
-  const slDist = 2.5;
-  if(art.ry === 0)            slz += slDist;
-  else if(art.ry > 0)         slx += slDist;
-  else if(art.ry < 0)         slx -= slDist;
-  else                        slz -= slDist;
-  sl.position.set(slx, art.pos[1]+3.2, slz);
-  sl.target.position.set(art.pos[0], art.pos[1], art.pos[2]);
-  sl.castShadow = true;
-  sl.shadow.mapSize.width = 512;
-  sl.shadow.mapSize.height = 512;
-  scene.add(sl); scene.add(sl.target);
+  const sl=new THREE.SpotLight(0xfff8e8,2.2,9,0.38,0.6);
+  let slx=art.pos[0],slz=art.pos[2];const slD=2.5;
+  if(art.ry===0) slz+=slD;
+  else if(art.ry>0) slx+=slD;
+  else if(art.ry<0) slx-=slD;
+  else slz-=slD;
+  sl.position.set(slx,art.pos[1]+3.2,slz);
+  sl.target.position.set(art.pos[0],art.pos[1],art.pos[2]);
+  sl.castShadow=true;sl.shadow.mapSize.width=512;sl.shadow.mapSize.height=512;
+  scene.add(sl);scene.add(sl.target);
 });
 
-// ═══════════════════════════════════════════════════════════════════
-//  کف پارکت
-// ═══════════════════════════════════════════════════════════════════
+// ═══════════════════════ Floor ═══════════════════════
 (function(){
-  const cv = document.createElement('canvas');
-  cv.width = 512; cv.height = 512;
-  const x = cv.getContext('2d');
-  // پایه
-  x.fillStyle = '#1a1510'; x.fillRect(0,0,512,512);
-  // تخته‌های پارکت
-  const colors = ['#221a10','#1c1408','#261e12'];
-  const bw = 64, bh = 32;
+  const cv=document.createElement('canvas');cv.width=512;cv.height=512;
+  const x=cv.getContext('2d');
+  x.fillStyle='#1a1510';x.fillRect(0,0,512,512);
+  const colors=['#221a10','#1c1408','#261e12'];
+  const bw=64,bh=32;
   for(let row=0;row<16;row++){
     for(let col=0;col<8;col++){
-      const offset = (row%2)*32;
-      x.fillStyle = colors[(row+col)%colors.length];
-      x.fillRect(col*bw+offset, row*bh, bw-1, bh-1);
-      // wood grain
-      x.globalAlpha = 0.06;
+      const offset=(row%2)*32;
+      x.fillStyle=colors[(row+col)%colors.length];
+      x.fillRect(col*bw+offset,row*bh,bw-1,bh-1);
+      x.globalAlpha=0.06;
       for(let g=0;g<3;g++){
-        x.beginPath();
-        x.moveTo(col*bw+offset+g*20, row*bh);
-        x.lineTo(col*bw+offset+g*20+8, row*bh+bh);
-        x.strokeStyle = '#fff'; x.lineWidth=0.5; x.stroke();
+        x.beginPath();x.moveTo(col*bw+offset+g*20,row*bh);
+        x.lineTo(col*bw+offset+g*20+8,row*bh+bh);
+        x.strokeStyle='#fff';x.lineWidth=0.5;x.stroke();
       }
-      x.globalAlpha = 1;
+      x.globalAlpha=1;
     }
   }
-  // شبکه بسیار ظریف
-  x.strokeStyle = 'rgba(0,0,0,0.3)'; x.lineWidth=1;
+  x.strokeStyle='rgba(0,0,0,0.3)';x.lineWidth=1;
   for(let i=0;i<=8;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,512);x.stroke()}
   for(let i=0;i<=16;i++){x.beginPath();x.moveTo(0,i*32);x.lineTo(512,i*32);x.stroke()}
-
-  const floorTex = new THREE.CanvasTexture(cv);
-  floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
-  floorTex.repeat.set(4,4);
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(24,24),
-    new THREE.MeshStandardMaterial({map:floorTex, roughness:0.7, metalness:0.05})
-  );
-  floor.rotation.x = -Math.PI/2;
-  floor.receiveShadow = true;
-  scene.add(floor);
-
-  // لبه مرمری
-  const border = new THREE.Mesh(
-    new THREE.PlaneGeometry(24,24),
-    new THREE.MeshStandardMaterial({color:0x1a1510, roughness:0.9, transparent:true, opacity:0})
-  );
-  border.rotation.x = -Math.PI/2; border.position.y = 0.001;
-  scene.add(border);
+  const floorTex=new THREE.CanvasTexture(cv);
+  floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(4,4);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,24),
+    new THREE.MeshStandardMaterial({map:floorTex,roughness:0.7,metalness:0.05}));
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 })();
 
-// ═══════════════════════════════════════════════════════════════════
-//  دیوارها با تکسچر
-// ═══════════════════════════════════════════════════════════════════
+// ═══════════════════════ Walls ═══════════════════════
 function makeWallTex(){
-  const cv = document.createElement('canvas');
-  cv.width = 512; cv.height = 256;
-  const x = cv.getContext('2d');
-  x.fillStyle = '#14141c'; x.fillRect(0,0,512,256);
-  // بافت دیوار
-  x.globalAlpha = 0.04;
+  const cv=document.createElement('canvas');cv.width=512;cv.height=256;
+  const x=cv.getContext('2d');
+  x.fillStyle='#14141c';x.fillRect(0,0,512,256);
+  x.globalAlpha=0.04;
   for(let i=0;i<200;i++){
-    x.fillStyle = Math.random()>0.5?'#fff':'#000';
-    x.fillRect(Math.random()*512, Math.random()*256, 2+Math.random()*4, 1+Math.random()*2);
+    x.fillStyle=Math.random()>0.5?'#fff':'#000';
+    x.fillRect(Math.random()*512,Math.random()*256,2+Math.random()*4,1+Math.random()*2);
   }
-  // نوار پایین
-  x.globalAlpha = 1;
-  x.fillStyle = '#0e0e14'; x.fillRect(0,200,512,56);
-  x.fillStyle = '#2a2030'; x.fillRect(0,200,512,2);
+  x.globalAlpha=1;
+  x.fillStyle='#0e0e14';x.fillRect(0,200,512,56);
+  x.fillStyle='#2a2030';x.fillRect(0,200,512,2);
   return new THREE.CanvasTexture(cv);
 }
-const wallTex = makeWallTex();
-wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping;
-wallTex.repeat.set(4,1);
-
-const wallData = [
-  [0,2.5,-10,0],[0,2.5,10,Math.PI],
-  [-10,2.5,0,Math.PI/2],[10,2.5,0,-Math.PI/2]
-];
-wallData.forEach(([px,py,pz,ry])=>{
-  const w = new THREE.Mesh(
-    new THREE.PlaneGeometry(22,5.5),
-    new THREE.MeshStandardMaterial({map:wallTex.clone(), roughness:0.95, metalness:0.0})
-  );
-  w.position.set(px,py,pz); w.rotation.y=ry; w.receiveShadow=true;
-  scene.add(w);
+const wallTex=makeWallTex();
+wallTex.wrapS=wallTex.wrapT=THREE.RepeatWrapping;wallTex.repeat.set(4,1);
+[[0,2.5,-10,0],[0,2.5,10,Math.PI],[-10,2.5,0,Math.PI/2],[10,2.5,0,-Math.PI/2]].forEach(([px,py,pz,ry])=>{
+  const w=new THREE.Mesh(new THREE.PlaneGeometry(22,5.5),
+    new THREE.MeshStandardMaterial({map:wallTex.clone(),roughness:0.95,metalness:0.0}));
+  w.position.set(px,py,pz);w.rotation.y=ry;w.receiveShadow=true;scene.add(w);
 });
+// Ceiling
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(24,24),
+  new THREE.MeshStandardMaterial({color:0x0d0d12,roughness:1}));
+ceil.rotation.x=Math.PI/2;ceil.position.y=5.1;scene.add(ceil);
 
-// سقف
-const ceilMat = new THREE.MeshStandardMaterial({color:0x0d0d12, roughness:1});
-const ceil = new THREE.Mesh(new THREE.PlaneGeometry(24,24), ceilMat);
-ceil.rotation.x = Math.PI/2; ceil.position.y = 5.1;
-scene.add(ceil);
-
-// ═══════════════════════════════════════════════════════════════════
-//  نورها
-// ═══════════════════════════════════════════════════════════════════
-const ambLight = new THREE.AmbientLight(0x111128, 0.85);
-scene.add(ambLight);
-
-const mainLight = new THREE.PointLight(0x9090bb, 1.2, 22);
-mainLight.position.set(0, 4.8, 0);
-mainLight.castShadow = true;
-scene.add(mainLight);
-
-// نورهای گوشه‌ای
-[[-8,-8],[8,-8],[-8,8],[8,8]].forEach(([x,z],i)=>{
-  const l = new THREE.PointLight(0x2a3050, 0.8, 14);
-  l.position.set(x, 4.5, z);
-  scene.add(l);
+// ═══════════════════════ Lights ═══════════════════════
+const ambLight=new THREE.AmbientLight(0x111128,0.85);scene.add(ambLight);
+const mainLight=new THREE.PointLight(0x9090bb,1.2,22);mainLight.position.set(0,4.8,0);mainLight.castShadow=true;scene.add(mainLight);
+[[-8,-8],[8,-8],[-8,8],[8,8]].forEach(([x,z])=>{
+  const l=new THREE.PointLight(0x2a3050,0.8,14);l.position.set(x,4.5,z);scene.add(l);
 });
-
-// چراغ‌های ریلی سقف
 [[0,-5],[0,5],[-5,0],[5,0],[-5,-5],[5,-5],[-5,5],[5,5]].forEach(([x,z])=>{
-  const l = new THREE.PointLight(0x8880cc, 0.4, 8);
-  l.position.set(x, 4.9, z);
-  scene.add(l);
-  // مش چراغ
-  const lamp = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.08, 0.06, 0.15, 8),
-    new THREE.MeshStandardMaterial({color:0x888888, metalness:0.9, roughness:0.2, emissive:0x4444aa, emissiveIntensity:0.3})
-  );
-  lamp.position.set(x, 4.95, z);
-  scene.add(lamp);
+  const l=new THREE.PointLight(0x8880cc,0.4,8);l.position.set(x,4.9,z);scene.add(l);
+  const lamp=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.06,0.15,8),
+    new THREE.MeshStandardMaterial({color:0x888888,metalness:0.9,roughness:0.2,emissive:0x4444aa,emissiveIntensity:0.3}));
+  lamp.position.set(x,4.95,z);scene.add(lamp);
 });
 
-// ═══════════════════════════════════════════════════════════════════
-//  مجسمه مرکزی
-// ═══════════════════════════════════════════════════════════════════
-const sculpture = new THREE.Group();
+// ═══════════════════════ Collision walls (invisible) ═══════════════════════
+// AABB boundary for player
+const ROOM_MIN_X = -9.4, ROOM_MAX_X = 9.4;
+const ROOM_MIN_Z = -9.4, ROOM_MAX_Z = 9.4;
+const PLAYER_RADIUS = 0.35;
 
-// پایه
-const pedMat = new THREE.MeshStandardMaterial({color:0x1a1a22, roughness:0.4, metalness:0.2});
-const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1.1, 12), pedMat);
-ped.position.y = 0.55; sculpture.add(ped);
-const pedTop = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.45, 0.06, 12), pedMat);
-pedTop.position.y = 1.13; sculpture.add(pedTop);
+// ═══════════════════════ FPS Controls ═══════════════════════
+const PLAYER_HEIGHT = 1.7;
+const PLAYER_SPEED = 5.0;
+const MOUSE_SENS = 0.0018;
 
-// کره
-const sphere = new THREE.Mesh(
-  new THREE.SphereGeometry(0.38, 64, 64),
-  new THREE.MeshStandardMaterial({color:0xd4af37, metalness:0.95, roughness:0.05, envMapIntensity:1.5})
-);
-sphere.position.y = 1.55; sculpture.add(sphere);
+let yaw = 0;    // horizontal look (Y axis)
+let pitch = 0;  // vertical look (X axis)
+const keys = {};
+let isLocked = false;
+let panelOpen = false;
 
-// حلقه خارجی
-const torus1 = new THREE.Mesh(
-  new THREE.TorusGeometry(0.55, 0.04, 16, 80),
-  new THREE.MeshStandardMaterial({color:0x8b2fc9, metalness:0.8, roughness:0.15})
-);
-torus1.position.y = 1.55; torus1.rotation.x = Math.PI/2; sculpture.add(torus1);
+// Pointer lock
+const canvas = renderer.domElement;
+canvas.addEventListener('click', () => {
+  if(!panelOpen) canvas.requestPointerLock();
+});
+document.addEventListener('pointerlockchange', () => {
+  isLocked = document.pointerLockElement === canvas;
+  if(isLocked){
+    document.getElementById('lock-msg').classList.remove('show');
+  }
+});
+document.addEventListener('mousemove', e => {
+  if(!isLocked || panelOpen) return;
+  yaw   -= e.movementX * MOUSE_SENS;
+  pitch -= e.movementY * MOUSE_SENS;
+  pitch = Math.max(-Math.PI*0.42, Math.min(Math.PI*0.42, pitch));
+});
 
-// حلقه داخلی
-const torus2 = new THREE.Mesh(
-  new THREE.TorusGeometry(0.38, 0.025, 12, 60),
-  new THREE.MeshStandardMaterial({color:0x40e0d0, metalness:0.7, roughness:0.2})
-);
-torus2.position.y = 1.55; torus2.rotation.x = Math.PI/3; sculpture.add(torus2);
+document.addEventListener('keydown', e => { keys[e.code] = true; });
+document.addEventListener('keyup',   e => { keys[e.code] = false; });
 
-scene.add(sculpture);
+// ═══════════════════════ Raycaster for center-screen ═══════════════════════
+const raycaster = new THREE.Raycaster();
+const CENTER = new THREE.Vector2(0, 0);
+let lookedAtIdx = -1;
+let selectedIdx = -1;
 
-// نور طلایی مجسمه
-const sculpLight = new THREE.PointLight(0xd4af37, 3.5, 5);
-sculpLight.position.set(0, 2.8, 0);
-scene.add(sculpLight);
+function updateLookedAt(){
+  raycaster.setFromCamera(CENTER, camera);
+  const hits = raycaster.intersectObjects(paintingMeshes);
+  const dist = hits.length > 0 ? hits[0].distance : Infinity;
+  if(hits.length > 0 && dist < 4.5){
+    const idx = hits[0].object.userData.artIdx;
+    if(idx !== lookedAtIdx){
+      lookedAtIdx = idx;
+      const art = ARTWORKS[idx];
+      document.getElementById('ai-title').textContent = art.title;
+      document.getElementById('ai-artist').textContent = art.artist;
+      document.getElementById('ai-year').textContent = art.year;
+      document.getElementById('artwork-info-bar').classList.add('show');
+      document.getElementById('interact-prompt').classList.add('show');
+      document.getElementById('crosshair').classList.add('near');
+    }
+  } else {
+    if(lookedAtIdx !== -1){
+      lookedAtIdx = -1;
+      document.getElementById('artwork-info-bar').classList.remove('show');
+      document.getElementById('interact-prompt').classList.remove('show');
+      document.getElementById('crosshair').classList.remove('near');
+    }
+  }
+}
 
-// ─── Glow برای انتخاب تابلو ───────────────────────────────────────
-const selGlow = new THREE.PointLight(0xffffff, 0, 4);
-scene.add(selGlow);
+// E key = interact
+document.addEventListener('keydown', e => {
+  if(e.code === 'KeyE' && lookedAtIdx !== -1 && !panelOpen){
+    selectArtwork(lookedAtIdx);
+  }
+  if(e.code === 'Escape'){
+    if(panelOpen){ closeDetail(); return; }
+    closeUpload(); closeViewer();
+  }
+});
 
-// ═══════════════════════════════════════════════════════════════════
-//  پر کردن select تابلوها
-// ═══════════════════════════════════════════════════════════════════
+// ═══════════════════════ Frame-select fill ═══════════════════════
 const frameSelect = document.getElementById('frame-select');
 ARTWORKS.forEach((a,i)=>{
-  const o = document.createElement('option'); o.value = i;
-  o.textContent = `${i+1}. ${a.title} — ${a.artist}`;
+  const o=document.createElement('option');o.value=i;
+  o.textContent=`${i+1}. ${a.title} — ${a.artist}`;
   frameSelect.appendChild(o);
 });
 
-// ═══════════════════════════════════════════════════════════════════
-//  کنترل دوربین
-// ═══════════════════════════════════════════════════════════════════
-let theta = 0, phi = 0.05, radius = 9.5;
-const camTarget = new THREE.Vector3(0, 1.8, 0);
-let isDragging = false, prevX = 0, prevY = 0;
-let autoRotate = false;
-const keys = {};
-
-// اهداف اینترپول‌شده
-let targetTheta = theta, targetPhi = phi, targetRadius = radius;
-const targetCamPos = new THREE.Vector3(0, 1.8, 0);
-
-document.addEventListener('keydown', e => keys[e.key] = true);
-document.addEventListener('keyup',   e => keys[e.key] = false);
-
-renderer.domElement.addEventListener('mousedown', e=>{
-  isDragging = true; prevX = e.clientX; prevY = e.clientY;
-});
-renderer.domElement.addEventListener('mouseup', e=>{
-  if(Math.abs(e.clientX-prevX)<5 && Math.abs(e.clientY-prevY)<5) handleClick(e);
-  isDragging = false;
-});
-renderer.domElement.addEventListener('mousemove', e=>{
-  if(!isDragging) return;
-  targetTheta -= (e.clientX - prevX) * 0.004;
-  targetPhi = Math.max(0.02, Math.min(0.6, targetPhi - (e.clientY - prevY) * 0.003));
-  prevX = e.clientX; prevY = e.clientY;
-});
-renderer.domElement.addEventListener('wheel', e=>{
-  targetRadius = Math.max(2.5, Math.min(16, targetRadius + e.deltaY * 0.012));
-  e.preventDefault();
-}, {passive:false});
-
-// لمس
-let touchPrev = null;
-renderer.domElement.addEventListener('touchstart', e=>{
-  if(e.touches.length===1) touchPrev = {x:e.touches[0].clientX, y:e.touches[0].clientY};
-});
-renderer.domElement.addEventListener('touchmove', e=>{
-  if(e.touches.length===1 && touchPrev){
-    targetTheta -= (e.touches[0].clientX - touchPrev.x) * 0.004;
-    targetPhi = Math.max(0.02, Math.min(0.6, targetPhi - (e.touches[0].clientY - touchPrev.y) * 0.003));
-    touchPrev = {x:e.touches[0].clientX, y:e.touches[0].clientY};
-  }
-  e.preventDefault();
-}, {passive:false});
-
-// ═══════════════════════════════════════════════════════════════════
-//  Raycasting و انتخاب تابلو
-// ═══════════════════════════════════════════════════════════════════
-const raycaster = new THREE.Raycaster();
-const mouseVec = new THREE.Vector2();
-let selectedIdx = -1;
-
-function handleClick(e){
-  mouseVec.x = (e.clientX/innerWidth)*2 - 1;
-  mouseVec.y = -(e.clientY/innerHeight)*2 + 1;
-  raycaster.setFromCamera(mouseVec, camera);
-  const hits = raycaster.intersectObjects(paintingMeshes);
-  if(hits.length > 0){
-    const idx = hits[0].object.userData.artIdx;
-    selectArtwork(idx);
-  } else {
-    closeDetail();
-  }
-}
-
+// ═══════════════════════ Select artwork ═══════════════════════
 function selectArtwork(idx){
   selectedIdx = idx;
+  panelOpen = true;
+  document.exitPointerLock();
   const art = ARTWORKS[idx];
-
-  // info bar
-  document.getElementById('ai-title').textContent = art.title;
-  document.getElementById('ai-artist').textContent = art.artist;
-  document.getElementById('ai-year').textContent = art.year;
-  document.getElementById('artwork-info-bar').classList.remove('hidden');
-
-  // detail panel
-  document.getElementById('dp-num').textContent = 'تابلو ' + String(idx+1).padStart(2,'0');
-  document.getElementById('dp-title').textContent = art.title;
-  document.getElementById('dp-artist').textContent = art.artist;
-  document.getElementById('dp-desc').textContent = art.desc;
-  document.getElementById('dp-year').textContent = art.year;
-  document.getElementById('dp-style').textContent = art.style;
-  document.getElementById('dp-size').textContent = art.size + ' سانتی';
-  document.getElementById('dp-tech').textContent = art.tech;
+  document.getElementById('dp-num').textContent='تابلو '+String(idx+1).padStart(2,'0');
+  document.getElementById('dp-title').textContent=art.title;
+  document.getElementById('dp-artist').textContent=art.artist;
+  document.getElementById('dp-desc').textContent=art.desc;
+  document.getElementById('dp-year').textContent=art.year;
+  document.getElementById('dp-style').textContent=art.style;
+  document.getElementById('dp-size').textContent=art.size+' سانتی';
+  document.getElementById('dp-tech').textContent=art.tech;
   document.getElementById('detail-panel').classList.add('open');
-
-  // thumb
-  const thumbCv = document.getElementById('dp-thumb-canvas');
-  const thumbCtx = thumbCv.getContext('2d');
-  thumbCtx.drawImage(artCanvases[idx], 0, 0, 320, 180);
-
-  // glow
-  selGlow.position.copy(paintingMeshes[idx].position);
-  selGlow.intensity = 3;
-  setTimeout(()=>{
-    if(selGlow.intensity>0) selGlow.intensity -= 0.5;
-  }, 800);
-  setTimeout(()=>selGlow.intensity=0, 1500);
-
-  // فریم‌سلکت
-  frameSelect.value = idx;
-
+  const tc=document.getElementById('dp-thumb-canvas');
+  tc.getContext('2d').drawImage(artCanvases[idx],0,0,320,180);
+  frameSelect.value=idx;
   showToast(`🖼 ${art.title} — ${art.artist}`);
 }
 
 function closeDetail(){
   document.getElementById('detail-panel').classList.remove('open');
-  document.getElementById('artwork-info-bar').classList.add('hidden');
+  panelOpen = false;
   selectedIdx = -1;
+  setTimeout(()=>{ if(!panelOpen) canvas.requestPointerLock(); }, 300);
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  تور خودکار
-// ═══════════════════════════════════════════════════════════════════
-const TOUR_STOPS = [
-  {target:[0,1.8,0],    th:0,      ph:0.1,  r:9},
-  {target:[-1,1.8,-7],  th:0,      ph:0.12, r:4.5},
-  {target:[-6,1.8,-6],  th:0.4,    ph:0.12, r:4, artIdx:0},
-  {target:[0,1.8,-7],   th:0,      ph:0.12, r:4, artIdx:1},
-  {target:[6,1.8,-6],   th:-0.4,   ph:0.12, r:4, artIdx:2},
-  {target:[-7,1.8,-3],  th:Math.PI/2,ph:0.1,r:3.5, artIdx:3},
-  {target:[-7,1.8,3],   th:Math.PI/2,ph:0.1,r:3.5, artIdx:4},
-  {target:[7,1.8,-3],   th:-Math.PI/2,ph:0.1,r:3.5,artIdx:5},
-  {target:[7,1.8,3],    th:-Math.PI/2,ph:0.1,r:3.5,artIdx:6},
-  {target:[0,2.5,0],    th:0.3,    ph:0.3,  r:10},
-];
-
-let tourActive = false, tourIdx = 0, tourTimer = null;
-const tourDots = document.getElementById('tour-dots');
-
-function setupTourDots(){
-  tourDots.innerHTML='';
-  TOUR_STOPS.forEach((_,i)=>{
-    const d=document.createElement('div');
-    d.className='tour-dot'+(i===tourIdx?' active':'');
-    tourDots.appendChild(d);
-  });
-}
-setupTourDots();
-
-function updateTourDots(){
-  document.querySelectorAll('.tour-dot').forEach((d,i)=>{
-    d.classList.toggle('active', i===tourIdx%TOUR_STOPS.length);
-  });
-}
-
-function doTour(){
-  tourActive = !tourActive;
-  const btn = document.getElementById('tour-btn');
-  if(tourActive){
-    btn.innerHTML = '<span class="icon">⏹</span> توقف تور';
-    btn.classList.add('active');
-    document.getElementById('tour-bar').classList.add('show');
-    closeDetail();
-    nextStop();
-  } else {
-    btn.innerHTML = '<span class="icon">▶</span> تور گالری';
-    btn.classList.remove('active');
-    document.getElementById('tour-bar').classList.remove('show');
-    clearTimeout(tourTimer);
-  }
-}
-
-function nextStop(){
-  if(!tourActive) return;
-  const s = TOUR_STOPS[tourIdx % TOUR_STOPS.length];
-  targetCamPos.set(...s.target);
-  targetTheta = s.th; targetPhi = s.ph; targetRadius = s.r;
-  if(s.artIdx !== undefined) setTimeout(()=>selectArtwork(s.artIdx), 1200);
-  updateTourDots();
-  tourIdx++;
-  tourTimer = setTimeout(nextStop, 4200);
-}
-
-// ═══════════════════════════════════════════════════════════════════
-//  توابع کنترل
-// ═══════════════════════════════════════════════════════════════════
-function goHome(){
-  targetCamPos.set(0,1.8,0);
-  targetTheta = 0; targetPhi = 0.08; targetRadius = 9.5;
-  closeDetail();
-  showToast('🏛 بازگشت به ورودی گالری');
-}
-
-function resetCamera(){
-  goHome();
-}
-
-function toggleLight(){
-  const btn = document.getElementById('light-btn');
-  const on = ambLight.intensity < 0.5;
-  ambLight.intensity = on ? 0.85 : 0.12;
-  mainLight.intensity = on ? 1.2 : 0.1;
-  btn.classList.toggle('active', !on);
-  showToast(on ? '☀ نور روشن شد' : '🌙 نور خاموش شد');
-}
-
-function toggleFog(){
-  const btn = document.getElementById('fog-btn');
-  const hasFog = scene.fog !== null;
-  scene.fog = hasFog ? null : new THREE.Fog(0x050508, 16, 34);
-  btn.classList.toggle('active', !hasFog);
-  showToast(hasFog ? '🌫 مه برداشته شد' : '🌫 مه فعال شد');
-}
-
-function toggleAuto(){
-  autoRotate = !autoRotate;
-  document.getElementById('auto-btn').classList.toggle('active', autoRotate);
-  showToast(autoRotate ? '🔄 گردش خودکار فعال' : '🔄 گردش خودکار متوقف');
-}
-
-function openUpload(){
-  document.getElementById('upload-overlay').classList.add('show');
-}
-function closeUpload(){
-  document.getElementById('upload-overlay').classList.remove('show');
-}
-
-function viewFullscreen(){
-  if(selectedIdx < 0) return;
-  const art = ARTWORKS[selectedIdx];
-  const vc = document.getElementById('viewer-canvas');
-  const vctx = vc.getContext('2d');
-  vc.width = 800; vc.height = 600;
-  vctx.drawImage(artCanvases[selectedIdx], 0, 0, 800, 600);
-  document.getElementById('vc-title').textContent = art.title;
-  document.getElementById('vc-artist').textContent = art.artist + ' · ' + art.year;
-  document.getElementById('viewer-overlay').classList.add('show');
-}
-function closeViewer(){
-  document.getElementById('viewer-overlay').classList.remove('show');
-}
-
-// ═══════════════════════════════════════════════════════════════════
-//  Toast
-// ═══════════════════════════════════════════════════════════════════
-let toastTimer;
-function showToast(msg){
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>t.classList.add('hidden'), 3500);
-}
-
-// ═══════════════════════════════════════════════════════════════════
-//  آپلود تصویر روی تابلو
-// ═══════════════════════════════════════════════════════════════════
-const dropZone = document.getElementById('drop-zone');
-dropZone.addEventListener('dragover', e=>{e.preventDefault();dropZone.style.background='rgba(139,92,246,0.12)'});
-dropZone.addEventListener('dragleave', ()=>dropZone.style.background='');
-dropZone.addEventListener('drop', e=>{e.preventDefault();dropZone.style.background='';applyImage(e.dataTransfer.files[0])});
-document.getElementById('file-input').addEventListener('change', e=>applyImage(e.target.files[0]));
+// ═══════════════════════ Upload ═══════════════════════
+const dropZone=document.getElementById('drop-zone');
+dropZone.addEventListener('dragover',e=>{e.preventDefault();dropZone.style.background='rgba(139,92,246,0.12)'});
+dropZone.addEventListener('dragleave',()=>dropZone.style.background='');
+dropZone.addEventListener('drop',e=>{e.preventDefault();dropZone.style.background='';applyImage(e.dataTransfer.files[0])});
+document.getElementById('file-input').addEventListener('change',e=>applyImage(e.target.files[0]));
 
 function applyImage(file){
-  if(!file || !file.type.startsWith('image/')) return;
-  const idx = parseInt(frameSelect.value);
-  const reader = new FileReader();
-  reader.onload = ev => {
-    const img = new Image();
-    img.onload = () => {
-      const cv = artCanvases[idx];
-      const ctx = cv.getContext('2d');
-      const W = cv.width, H = cv.height;
-      const ratio = img.width/img.height;
-      let dw = W, dh = H;
-      if(ratio > W/H){ dh = W/ratio; } else { dw = H*ratio; }
-      ctx.fillStyle = '#080810'; ctx.fillRect(0,0,W,H);
-
-      // تصویر آپلودشده
-      ctx.drawImage(img, (W-dw)/2, (H-dh)/2, dw, dh);
-
-      // vignette
-      const vig = ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35, W/2,H/2,Math.max(W,H)*0.7);
-      vig.addColorStop(0,'transparent');
-      vig.addColorStop(1,'rgba(0,0,0,0.5)');
-      ctx.fillStyle = vig; ctx.fillRect(0,0,W,H);
-
-      const art = ARTWORKS[idx];
-      // نوار عنوان
-      const barH = H*0.18;
-      ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, H-barH, W, barH);
-      ctx.fillStyle = art.ac+'99'; ctx.fillRect(0, H-barH, W, 2);
-      ctx.fillStyle = art.ac || '#e8c98a';
-      ctx.font = `bold ${W/20}px serif`; ctx.textAlign='center';
-      ctx.fillText(art.title, W/2, H-barH*0.52);
-      ctx.fillStyle = 'rgba(255,255,255,0.6)';
-      ctx.font = `${W/28}px sans-serif`;
-      ctx.fillText(art.artist + ' — ' + art.year, W/2, H-barH*0.2);
-
-      // به‌روزرسانی texture
-      paintingMeshes[idx].material.map = new THREE.CanvasTexture(cv);
-      paintingMeshes[idx].material.needsUpdate = true;
-
-      // به‌روزرسانی thumb
-      if(selectedIdx === idx){
-        const thumbCv = document.getElementById('dp-thumb-canvas');
-        thumbCv.getContext('2d').drawImage(cv, 0, 0, 320, 180);
+  if(!file||!file.type.startsWith('image/')) return;
+  const idx=parseInt(frameSelect.value);
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      const cv=artCanvases[idx];const ctx=cv.getContext('2d');
+      const W=cv.width,H=cv.height;
+      const ratio=img.width/img.height;
+      let dw=W,dh=H;
+      if(ratio>W/H){dh=W/ratio;}else{dw=H*ratio;}
+      ctx.fillStyle='#080810';ctx.fillRect(0,0,W,H);
+      ctx.drawImage(img,(W-dw)/2,(H-dh)/2,dw,dh);
+      const vig=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.7);
+      vig.addColorStop(0,'transparent');vig.addColorStop(1,'rgba(0,0,0,0.5)');
+      ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
+      const art=ARTWORKS[idx];const barH=H*0.18;
+      ctx.fillStyle='rgba(0,0,0,0.65)';ctx.fillRect(0,H-barH,W,barH);
+      ctx.fillStyle=(art.ac||'#e8c98a')+'99';ctx.fillRect(0,H-barH,W,2);
+      ctx.fillStyle=art.ac||'#e8c98a';ctx.font=`bold ${W/20}px serif`;ctx.textAlign='center';
+      ctx.fillText(art.title,W/2,H-barH*0.52);
+      ctx.fillStyle='rgba(255,255,255,0.6)';ctx.font=`${W/28}px sans-serif`;
+      ctx.fillText(art.artist+' — '+art.year,W/2,H-barH*0.2);
+      paintingMeshes[idx].material.map=new THREE.CanvasTexture(cv);
+      paintingMeshes[idx].material.needsUpdate=true;
+      if(selectedIdx===idx){
+        document.getElementById('dp-thumb-canvas').getContext('2d').drawImage(cv,0,0,320,180);
       }
-
-      closeUpload();
-      showToast(`✅ تصویر روی «${art.title}» آپلود شد`);
-      selGlow.position.copy(paintingMeshes[idx].position);
-      selGlow.intensity = 4;
-      setTimeout(()=>selGlow.intensity=0, 2000);
-
-      setTimeout(()=>selectArtwork(idx), 300);
+      closeUpload();showToast(`✅ تصویر روی «${art.title}» آپلود شد`);
     };
-    img.src = ev.target.result;
+    img.src=ev.target.result;
   };
   reader.readAsDataURL(file);
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  Web Audio API
-// ═══════════════════════════════════════════════════════════════════
-let audioCtx, gainNode, audioStarted = false, audioPlaying = false;
+// ═══════════════════════ Viewer ═══════════════════════
+function viewFullscreen(){
+  if(selectedIdx<0)return;
+  const art=ARTWORKS[selectedIdx];
+  const vc=document.getElementById('viewer-canvas');
+  vc.width=800;vc.height=600;
+  vc.getContext('2d').drawImage(artCanvases[selectedIdx],0,0,800,600);
+  document.getElementById('vc-title').textContent=art.title;
+  document.getElementById('vc-artist').textContent=art.artist+' · '+art.year;
+  document.getElementById('viewer-overlay').classList.add('show');
+}
+function closeViewer(){document.getElementById('viewer-overlay').classList.remove('show')}
 
+// ═══════════════════════ Audio ═══════════════════════
+let audioCtx,gainNode,audioStarted=false,audioPlaying=false;
 function toggleAudio(){
-  const btn = document.getElementById('play-btn');
+  const btn=document.getElementById('play-btn');
   if(!audioStarted){
-    audioCtx = new (window.AudioContext||window.webkitAudioContext)();
-    gainNode = audioCtx.createGain();
-    gainNode.gain.value = parseFloat(document.getElementById('vol-slider').value);
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    gainNode=audioCtx.createGain();
+    gainNode.gain.value=parseFloat(document.getElementById('vol-slider').value);
     gainNode.connect(audioCtx.destination);
-
-    // لایه‌های هارمونیک
-    [
-      [41.2,0.09,0],[55,0.07,2],[82.4,0.05,-1],[110,0.04,3],
-      [164.8,0.03,5],[220,0.02,-2],[55*1.5,0.04,1]
-    ].forEach(([f,g,d])=>{
-      const o = audioCtx.createOscillator();
-      const gn = audioCtx.createGain();
-      o.type = 'sine'; o.frequency.value = f; o.detune.value = d;
-      gn.gain.value = g; o.connect(gn); gn.connect(gainNode); o.start();
+    [[41.2,0.09,0],[55,0.07,2],[82.4,0.05,-1],[110,0.04,3],[164.8,0.03,5],[220,0.02,-2],[55*1.5,0.04,1]].forEach(([f,g,d])=>{
+      const o=audioCtx.createOscillator(),gn=audioCtx.createGain();
+      o.type='sine';o.frequency.value=f;o.detune.value=d;
+      gn.gain.value=g;o.connect(gn);gn.connect(gainNode);o.start();
     });
-
-    // shimmer بلند
     (function shimmer(){
-      if(!audioPlaying) return setTimeout(shimmer, 1000);
-      const notes = [261.6,293.7,329.6,349.2,392,440,493.9,523.3];
-      const o = audioCtx.createOscillator();
-      const gn = audioCtx.createGain();
-      o.type = 'sine';
-      o.frequency.value = notes[Math.floor(Math.random()*notes.length)] * (Math.random()>0.7?2:1);
-      gn.gain.setValueAtTime(0, audioCtx.currentTime);
-      gn.gain.linearRampToValueAtTime(0.014, audioCtx.currentTime+0.5);
-      gn.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+3+Math.random()*4);
-      o.connect(gn); gn.connect(gainNode); o.start(); o.stop(audioCtx.currentTime+8);
-      setTimeout(shimmer, 1200+Math.random()*4000);
+      if(!audioPlaying)return setTimeout(shimmer,1000);
+      const notes=[261.6,293.7,329.6,349.2,392,440,493.9,523.3];
+      const o=audioCtx.createOscillator(),gn=audioCtx.createGain();
+      o.type='sine';o.frequency.value=notes[Math.floor(Math.random()*notes.length)]*(Math.random()>0.7?2:1);
+      gn.gain.setValueAtTime(0,audioCtx.currentTime);
+      gn.gain.linearRampToValueAtTime(0.014,audioCtx.currentTime+0.5);
+      gn.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+3+Math.random()*4);
+      o.connect(gn);gn.connect(gainNode);o.start();o.stop(audioCtx.currentTime+8);
+      setTimeout(shimmer,1200+Math.random()*4000);
     })();
-
-    audioStarted = true; audioPlaying = true;
-    btn.textContent = '⏸ در حال پخش';
-    btn.classList.add('playing');
-  } else {
-    if(audioPlaying){
-      gainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.3);
-      audioPlaying = false;
-      btn.textContent = '▶ پخش';
-      btn.classList.remove('playing');
-    } else {
-      gainNode.gain.setTargetAtTime(
-        parseFloat(document.getElementById('vol-slider').value),
-        audioCtx.currentTime, 0.3
-      );
-      audioPlaying = true;
-      btn.textContent = '⏸ در حال پخش';
-      btn.classList.add('playing');
-    }
+    audioStarted=true;audioPlaying=true;
+    btn.textContent='⏸ در حال پخش';btn.classList.add('playing');
+  }else{
+    if(audioPlaying){gainNode.gain.setTargetAtTime(0,audioCtx.currentTime,0.3);audioPlaying=false;btn.textContent='▶ پخش';btn.classList.remove('playing');}
+    else{gainNode.gain.setTargetAtTime(parseFloat(document.getElementById('vol-slider').value),audioCtx.currentTime,0.3);audioPlaying=true;btn.textContent='⏸ در حال پخش';btn.classList.add('playing');}
   }
 }
+document.getElementById('vol-slider').addEventListener('input',e=>{if(gainNode&&audioPlaying)gainNode.gain.value=parseFloat(e.target.value)});
 
-document.getElementById('vol-slider').addEventListener('input', e=>{
-  if(gainNode && audioPlaying) gainNode.gain.value = parseFloat(e.target.value);
-});
-
-// ═══════════════════════════════════════════════════════════════════
-//  Mini Map
-// ═══════════════════════════════════════════════════════════════════
+// ═══════════════════════ Minimap ═══════════════════════
 function updateMinimap(){
-  const mc = document.getElementById('minimap-canvas');
-  const mx = mc.getContext('2d');
+  const mc=document.getElementById('minimap-canvas');
+  const mx=mc.getContext('2d');
   mx.clearRect(0,0,100,100);
-
-  // پس‌زمینه
-  mx.fillStyle='rgba(5,5,10,0.9)'; mx.fillRect(0,0,100,100);
-
-  // دیوارها
-  mx.strokeStyle='rgba(200,169,110,0.3)'; mx.lineWidth=1;
-  mx.strokeRect(5,5,90,90);
-
-  // تابلوها
-  ARTWORKS.forEach((art,i)=>{
-    const mx2 = (art.pos[0]+12)/24*90+5;
-    const mz = (art.pos[2]+12)/24*90+5;
-    mx.fillStyle = art.ac+'bb';
-    mx.fillRect(mx2-2, mz-2, 4, 4);
+  mx.fillStyle='rgba(5,5,10,0.9)';mx.fillRect(0,0,100,100);
+  mx.strokeStyle='rgba(200,169,110,0.3)';mx.lineWidth=1;mx.strokeRect(5,5,90,90);
+  ARTWORKS.forEach(art=>{
+    const ax=(art.pos[0]+12)/24*90+5, az=(art.pos[2]+12)/24*90+5;
+    mx.fillStyle=art.ac+'bb';mx.fillRect(ax-2,az-2,4,4);
   });
-
-  // دوربین
-  const cx2 = (camera.position.x+12)/24*90+5;
-  const cz = (camera.position.z+12)/24*90+5;
-  mx.fillStyle='#ffffff';
-  mx.beginPath(); mx.arc(cx2,cz,3.5,0,Math.PI*2); mx.fill();
-  // جهت
-  const dx = Math.sin(theta), dz = Math.cos(theta);
-  mx.strokeStyle='#fff'; mx.lineWidth=1;
-  mx.beginPath(); mx.moveTo(cx2,cz); mx.lineTo(cx2+dx*8, cz+dz*8); mx.stroke();
+  const cx=(camera.position.x+12)/24*90+5;
+  const cz=(camera.position.z+12)/24*90+5;
+  mx.fillStyle='#ffffff';mx.beginPath();mx.arc(cx,cz,3.5,0,Math.PI*2);mx.fill();
+  const dx=Math.sin(yaw), dz=-Math.cos(yaw);  // forward
+  mx.strokeStyle='rgba(200,169,110,0.8)';mx.lineWidth=1.5;
+  mx.beginPath();mx.moveTo(cx,cz);mx.lineTo(cx+dx*8,cz+dz*8);mx.stroke();
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  حلقه انیمیشن
-// ═══════════════════════════════════════════════════════════════════
-let animTime = 0;
-let lastTime = 0;
+// ═══════════════════════ Toast ═══════════════════════
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.classList.remove('hidden');clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.add('hidden'),3500);
+}
 
-function animate(time){
+// ═══════════════════════ Helpers ═══════════════════════
+function openUpload(){document.getElementById('upload-overlay').classList.add('show');panelOpen=true;document.exitPointerLock()}
+function closeUpload(){document.getElementById('upload-overlay').classList.remove('show');panelOpen=false}
+function goHome(){camera.position.set(0,PLAYER_HEIGHT,8);yaw=0;pitch=0;showToast('🏛 بازگشت به ورودی')}
+function resetCamera(){goHome()}
+function toggleLight(){
+  const on=ambLight.intensity<0.5;ambLight.intensity=on?0.85:0.12;mainLight.intensity=on?1.2:0.1;
+  document.getElementById('light-btn').classList.toggle('active',!on);
+  showToast(on?'☀ نور روشن شد':'🌙 نور خاموش شد');
+}
+function toggleFog(){
+  const hasFog=scene.fog!==null;scene.fog=hasFog?null:new THREE.Fog(0x050508,12,28);
+  document.getElementById('fog-btn').classList.toggle('active',!hasFog);
+  showToast(hasFog?'🌫 مه برداشته شد':'🌫 مه فعال شد');
+}
+document.getElementById('upload-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('upload-overlay'))closeUpload()});
+document.getElementById('viewer-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('viewer-overlay'))closeViewer()});
+
+// ═══════════════════════ FPS Move Loop ═══════════════════════
+const clock = new THREE.Clock();
+
+function animate(){
   requestAnimationFrame(animate);
-  const dt = Math.min((time - lastTime) / 1000, 0.05);
-  lastTime = time;
-  animTime += dt;
+  const dt = Math.min(clock.getDelta(), 0.05);
 
-  // کلیدها
-  if(keys['ArrowLeft']  || keys['a']) targetTheta += 0.025;
-  if(keys['ArrowRight'] || keys['d']) targetTheta -= 0.025;
-  if(keys['ArrowUp']    || keys['w']) targetRadius = Math.max(2.5, targetRadius - 0.12);
-  if(keys['ArrowDown']  || keys['s']) targetRadius = Math.min(16, targetRadius + 0.12);
-  if(keys['q']) targetPhi = Math.min(0.6, targetPhi + 0.02);
-  if(keys['e']) targetPhi = Math.max(0.02, targetPhi - 0.02);
+  if(isLocked && !panelOpen){
+    // Direction vectors based on yaw
+    const sinY = Math.sin(yaw);
+    const cosY = Math.cos(yaw);
 
-  // گردش خودکار
-  if(autoRotate && !isDragging) targetTheta += dt * 0.18;
+    let moveX = 0, moveZ = 0;
+    if(keys['KeyW'] || keys['ArrowUp'])    { moveX -= sinY; moveZ += cosY; }
+    if(keys['KeyS'] || keys['ArrowDown'])  { moveX += sinY; moveZ -= cosY; }
+    if(keys['KeyA'] || keys['ArrowLeft'])  { moveX -= cosY; moveZ -= sinY; }
+    if(keys['KeyD'] || keys['ArrowRight']) { moveX += cosY; moveZ += sinY; }
 
-  // اینترپول‌شده
-  const lerpF = 1 - Math.pow(0.04, dt);
-  theta += (targetTheta - theta) * lerpF;
-  phi += (targetPhi - phi) * lerpF;
-  radius += (targetRadius - radius) * lerpF;
-  camTarget.lerp(targetCamPos, lerpF);
-
-  const cx = camTarget.x + radius * Math.sin(theta) * Math.cos(phi);
-  const cy = camTarget.y + radius * Math.sin(phi);
-  const cz = camTarget.z + radius * Math.cos(theta) * Math.cos(phi);
-  camera.position.set(cx, cy, cz);
-  camera.lookAt(camTarget);
-
-  // انیمیشن مجسمه
-  sculpture.rotation.y = animTime * 0.4;
-  sculpture.children[2].rotation.z = animTime * 0.6; // کره
-  sculpture.children[3].rotation.y = animTime * 0.8; // حلقه۱
-  sculpture.children[4].rotation.z = animTime * -1.2; // حلقه۲
-  sculpLight.intensity = 3.2 + Math.sin(animTime*1.8) * 0.8;
-
-  // shimmer نورها
-  scene.children.forEach(child=>{
-    if(child.isPointLight && child.color.b > 0.6 && child !== sculpLight && child !== selGlow){
-      child.intensity = child.userData.baseInt !== undefined ?
-        child.userData.baseInt + Math.sin(animTime*2.5 + (child.position.x||0)) * 0.1 :
-        child.intensity;
+    const len = Math.sqrt(moveX*moveX + moveZ*moveZ);
+    if(len > 0){
+      moveX /= len; moveZ /= len;
+      let nx = camera.position.x + moveX * PLAYER_SPEED * dt;
+      let nz = camera.position.z + moveZ * PLAYER_SPEED * dt;
+      nx = Math.max(ROOM_MIN_X + PLAYER_RADIUS, Math.min(ROOM_MAX_X - PLAYER_RADIUS, nx));
+      nz = Math.max(ROOM_MIN_Z + PLAYER_RADIUS, Math.min(ROOM_MAX_Z - PLAYER_RADIUS, nz));
+      camera.position.x = nx;
+      camera.position.z = nz;
     }
-  });
+    camera.position.y = PLAYER_HEIGHT;
 
-  // Glow fade
-  if(selGlow.intensity > 0) selGlow.intensity *= 0.985;
+    // Apply rotation
+    const euler = new THREE.Euler(pitch, yaw, 0, 'YXZ');
+    camera.quaternion.setFromEuler(euler);
+  }
 
-  renderer.render(scene, camera);
+  updateLookedAt();
   updateMinimap();
+  renderer.render(scene, camera);
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  Welcome → Enter
-// ═══════════════════════════════════════════════════════════════════
+// ═══════════════════════ Enter Gallery ═══════════════════════
 function enterGallery(){
-  const bar = document.getElementById('progress-bar');
-  let p = 0;
-  const int = setInterval(()=>{
-    p += 4 + Math.random()*6;
-    bar.style.width = Math.min(p,95) + '%';
-    if(p >= 95){
-      clearInterval(int);
-      bar.style.width = '100%';
+  const bar=document.getElementById('progress-bar');
+  let p=0;
+  const int=setInterval(()=>{
+    p+=4+Math.random()*6;bar.style.width=Math.min(p,95)+'%';
+    if(p>=95){
+      clearInterval(int);bar.style.width='100%';
       setTimeout(()=>{
         document.getElementById('welcome').classList.add('hidden');
-        bar.style.opacity = '0';
-        setTimeout(()=>{bar.style.width='0';bar.style.opacity='1'}, 500);
-        showToast('🏛 به گالری متاورس خوش آمدید');
-        animate(0);
-      }, 400);
+        bar.style.opacity='0';
+        setTimeout(()=>{bar.style.width='0';bar.style.opacity='1'},500);
+        showToast('🏛 به گالری خوش آمدید — برای کنترل روی صفحه کلیک کن');
+        setTimeout(()=>{
+          document.getElementById('lock-msg').classList.add('show');
+          setTimeout(()=>document.getElementById('lock-msg').classList.remove('show'),3000);
+        },600);
+        animate();
+      },400);
     }
-  }, 60);
+  },60);
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  Resize
-// ═══════════════════════════════════════════════════════════════════
-window.addEventListener('resize', ()=>{
-  camera.aspect = innerWidth/innerHeight;
+window.addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth,innerHeight);
 });
-
-// ═══════════════════════════════════════════════════════════════════
-//  کلیک خارج از detail panel → بستن
-// ═══════════════════════════════════════════════════════════════════
-document.getElementById('upload-overlay').addEventListener('click', e=>{
-  if(e.target === document.getElementById('upload-overlay')) closeUpload();
-});
-document.getElementById('viewer-overlay').addEventListener('click', e=>{
-  if(e.target === document.getElementById('viewer-overlay')) closeViewer();
-});
-
-// ═══════════════════════════════════════════════════════════════════
-//  ESC
-// ═══════════════════════════════════════════════════════════════════
-document.addEventListener('keydown', e=>{
-  if(e.key === 'Escape'){
-    closeDetail(); closeUpload(); closeViewer();
-    if(tourActive) doTour();
-  }
-});
-
-// نمایش اولیه toast پس از ورود
-setTimeout(()=>{
-  if(!document.getElementById('welcome').classList.contains('hidden')) return;
-}, 100);
 </script>
 </body>
 </html>
